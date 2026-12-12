@@ -21,6 +21,7 @@ import { Container } from '@/components/ui/Container';
 const LINKS = [
   { href: '/about', label: 'About' },
   { href: '/members', label: 'Members' },
+  { href: '/products', label: 'Products' },
 ];
 
 export default function Navbar() {

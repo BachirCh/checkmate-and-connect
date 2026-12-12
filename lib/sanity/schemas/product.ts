@@ -1,0 +1,85 @@
+import { defineArrayMember, defineField, defineType } from 'sanity';
+import { cloudinaryImageField } from './cloudinaryImage';
+
+export default defineType({
+  name: 'product',
+  title: 'Product',
+  type: 'document',
+  fields: [
+    defineField({
+      name: 'title',
+      title: 'Title',
+      type: 'string',
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: 'description',
+      title: 'Description',
+      type: 'text',
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: 'website',
+      title: 'Website or social link',
+      type: 'url',
+      validation: (Rule) => Rule.required().uri({ scheme: ['http', 'https'] }),
+    }),
+    defineField({
+      name: 'seller',
+      title: 'Seller',
+      type: 'reference',
+      to: [{ type: 'member' }],
+      options: {
+        filter: 'status == "approved"',
+        disableNew: true,
+      },
+      validation: (Rule) =>
+        Rule.required().custom(async (seller, { getClient }) => {
+          if (!seller?._ref) return true;
+
+          const approved = await getClient({ apiVersion: '2025-02-19' })
+            .withConfig({ perspective: 'published', useCdn: false })
+            .fetch<boolean>(
+              'defined(*[_id == $id && _type == "member" && status == "approved"][0]._id)',
+              { id: seller._ref }
+            );
+
+          return approved || 'Select a published, approved member.';
+        }),
+    }),
+    defineField({
+      name: 'images',
+      title: 'Photos',
+      type: 'array',
+      description: 'Add 1–4 photos. The first is the catalogue cover.',
+      of: [
+        defineArrayMember({
+          name: 'productPhoto',
+          title: 'Product photo',
+          type: 'object',
+          fields: [
+            cloudinaryImageField('products'),
+            defineField({
+              name: 'alt',
+              title: 'Alt text',
+              type: 'string',
+              validation: (Rule) => Rule.required(),
+            }),
+            defineField({
+              name: 'caption',
+              title: 'Caption',
+              type: 'string',
+            }),
+          ],
+          preview: {
+            select: { title: 'alt', subtitle: 'caption', media: 'image' },
+          },
+        }),
+      ],
+      validation: (Rule) => Rule.required().min(1).max(4),
+    }),
+  ],
+  preview: {
+    select: { title: 'title', subtitle: 'seller.name', media: 'images.0.image' },
+  },
+});
