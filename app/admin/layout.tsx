@@ -27,13 +27,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const isLoginPage = pathname === '/admin/login';
 
   return (
-    <div className="min-h-screen bg-black text-white">
+    <div className="min-h-dvh scheme-dark">
       {!isLoginPage && (
         <>
           {/* Hamburger button - mobile only */}
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="fixed top-4 left-4 z-50 md:hidden bg-gray-800 p-2 rounded-md hover:bg-gray-700 transition-colors"
+            className="fixed left-4 top-4 z-50 rounded-pill border border-line bg-raised p-2 transition-colors hover:text-lime focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime md:hidden"
             aria-label="Toggle sidebar"
           >
             <svg
@@ -63,7 +63,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           {/* Mobile overlay */}
           {sidebarOpen && (
             <div
-              className="fixed inset-0 bg-black/50 z-30 md:hidden"
+              className="fixed inset-0 bg-canvas/70 z-30 md:hidden"
               onClick={closeSidebar}
             />
           )}
@@ -71,8 +71,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           {/* Sidebar */}
           <aside
             className={`
-              fixed left-0 top-0 z-40 w-64 h-screen
-              bg-gray-900 border-r border-gray-800
+              fixed left-0 top-0 z-40 h-dvh w-64
+              bg-surface border-r border-line
               transition-transform duration-300
               ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}
               md:translate-x-0
@@ -81,13 +81,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <div className="flex flex-col h-full p-4">
               {/* Logo/Title */}
               <div className="mb-8 pt-12 md:pt-4">
-                <h1 className="text-2xl font-bold">C&C Admin</h1>
+                <p className="font-display text-stat font-bold">C&C Admin</p>
               </div>
 
               {/* Navigation */}
               <nav className="flex-1 space-y-2">
                 {navLinks.map((link) => {
-                  const isActive = pathname === link.href;
+                  const isActive = pathname === link.href || (link.href !== '/admin' && pathname.startsWith(`${link.href}/`));
                   return (
                     <Link
                       key={link.href}
@@ -97,11 +97,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                         ? { target: '_blank', rel: 'noopener noreferrer' }
                         : {})}
                       className={`
-                        block px-3 py-2 rounded-md transition-colors
+                        block rounded-input px-3 py-2 text-ui font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime
                         ${
                           isActive
-                            ? 'bg-gray-800 text-white'
-                            : 'text-gray-400 hover:bg-gray-800 hover:text-white'
+                            ? 'bg-raised text-lime'
+                            : 'text-secondary hover:bg-raised hover:text-ink'
                         }
                       `}
                     >
@@ -115,7 +115,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <form action={logout}>
                 <button
                   type="submit"
-                  className="w-full px-3 py-2 text-left text-red-400 hover:bg-gray-800 rounded-md transition-colors"
+                  className="w-full rounded-input px-3 py-2 text-left text-ui font-medium text-secondary transition-colors hover:bg-raised hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime"
                 >
                   Logout
                 </button>
@@ -126,7 +126,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       )}
 
       {/* Main content */}
-      <main className={isLoginPage ? 'p-4 md:p-8' : 'md:ml-64 p-4 md:p-8'}>{children}</main>
+      <main className={isLoginPage ? 'grid min-h-dvh place-items-center p-4 sm:p-8' : 'px-4 pb-8 pt-20 sm:px-8 md:ml-64 md:pt-8'}>{children}</main>
     </div>
   );
 }

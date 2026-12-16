@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { fieldClass } from '@/components/forms/FormField';
+import { buttonClass } from '@/components/ui/Button';
 
 /**
  * The share link, with a one-click copy.
@@ -34,13 +36,13 @@ export default function CopyLink({ path }: { path: string }) {
         readOnly
         value={url}
         onFocus={(e) => e.currentTarget.select()}
-        className="w-full rounded-md border border-[#333333] bg-black px-3 py-2 font-mono text-sm text-white"
+        className={fieldClass}
         aria-label="Feedback form link"
       />
       <button
         type="button"
         onClick={copy}
-        className="shrink-0 rounded-md bg-white px-4 py-2 text-sm font-semibold text-black transition-colors hover:bg-gray-200"
+        className={buttonClass('secondary', 'shrink-0')}
       >
         {copied ? 'Copied' : 'Copy'}
       </button>

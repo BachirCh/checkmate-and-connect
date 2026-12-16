@@ -2,6 +2,8 @@
 
 import { useActionState, useState, useEffect } from 'react';
 import { editMember } from '@/app/actions/members';
+import { fieldClass } from '@/components/forms/FormField';
+import { buttonClass } from '@/components/ui/Button';
 
 type EditMemberModalProps = {
   member: {
@@ -56,19 +58,19 @@ export default function EditMemberModal({ member, open, onClose }: EditMemberMod
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-black/50"
+        className="absolute inset-0 bg-canvas/70"
         onClick={onClose}
       />
 
       {/* Modal card */}
-      <div className="relative bg-black border border-gray-800 rounded-lg p-6 w-full max-w-md mx-4">
+      <div className="relative mx-4 max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-card border border-line bg-surface p-6">
         <h2 className="text-xl font-medium mb-4">Edit Member</h2>
 
         <form action={editAction} className="space-y-4">
           {/* Name field (required) */}
           <div>
-            <label htmlFor="name" className="block text-sm font-medium mb-1">
-              Name <span className="text-red-400">*</span>
+            <label htmlFor="name" className="mb-2 block text-caption font-medium">
+              Name <span className="text-negative">*</span>
             </label>
             <input
               type="text"
@@ -76,14 +78,14 @@ export default function EditMemberModal({ member, open, onClose }: EditMemberMod
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
-              className="w-full px-3 py-2 bg-black border border-gray-800 rounded text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className={fieldClass}
             />
           </div>
 
           {/* Job Title field (required) */}
           <div>
-            <label htmlFor="jobTitle" className="block text-sm font-medium mb-1">
-              Job Title <span className="text-red-400">*</span>
+            <label htmlFor="jobTitle" className="mb-2 block text-caption font-medium">
+              Job Title <span className="text-negative">*</span>
             </label>
             <input
               type="text"
@@ -91,13 +93,13 @@ export default function EditMemberModal({ member, open, onClose }: EditMemberMod
               value={jobTitle}
               onChange={(e) => setJobTitle(e.target.value)}
               required
-              className="w-full px-3 py-2 bg-black border border-gray-800 rounded text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className={fieldClass}
             />
           </div>
 
           {/* Company field (optional) */}
           <div>
-            <label htmlFor="company" className="block text-sm font-medium mb-1">
+            <label htmlFor="company" className="mb-2 block text-caption font-medium">
               Company
             </label>
             <input
@@ -105,13 +107,13 @@ export default function EditMemberModal({ member, open, onClose }: EditMemberMod
               id="company"
               value={company}
               onChange={(e) => setCompany(e.target.value)}
-              className="w-full px-3 py-2 bg-black border border-gray-800 rounded text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className={fieldClass}
             />
           </div>
 
           {/* LinkedIn field (optional) */}
           <div>
-            <label htmlFor="linkedIn" className="block text-sm font-medium mb-1">
+            <label htmlFor="linkedIn" className="mb-2 block text-caption font-medium">
               LinkedIn
             </label>
             <input
@@ -120,13 +122,13 @@ export default function EditMemberModal({ member, open, onClose }: EditMemberMod
               value={linkedIn}
               onChange={(e) => setLinkedIn(e.target.value)}
               placeholder="https://linkedin.com/in/username"
-              className="w-full px-3 py-2 bg-black border border-gray-800 rounded text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className={fieldClass}
             />
           </div>
 
           {/* Error message */}
           {editState?.error && (
-            <p className="text-sm text-red-400">{editState.error}</p>
+            <p className="text-sm text-negative">{editState.error}</p>
           )}
 
           {/* Action buttons */}
@@ -135,14 +137,14 @@ export default function EditMemberModal({ member, open, onClose }: EditMemberMod
               type="button"
               onClick={onClose}
               disabled={editPending}
-              className="px-4 py-2 text-sm border border-gray-800 rounded hover:bg-gray-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className={buttonClass('secondary', 'disabled:cursor-not-allowed disabled:opacity-50')}
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={editPending || !name.trim() || !jobTitle.trim()}
-              className="px-4 py-2 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className={buttonClass('primary', 'disabled:cursor-not-allowed disabled:opacity-50')}
             >
               {editPending ? 'Saving...' : 'Save'}
             </button>

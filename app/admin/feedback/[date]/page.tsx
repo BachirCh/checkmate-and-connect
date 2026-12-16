@@ -36,43 +36,43 @@ export default async function FeedbackSessionPage({ params }: Props) {
       <div>
         <Link
           href="/admin/feedback"
-          className="text-sm text-[#9ca3af] transition-colors hover:text-white"
+          className="text-ui font-medium text-lime underline-offset-4 hover:underline"
         >
           ← All sessions
         </Link>
-        <h1 className="mb-2 mt-3 text-3xl font-bold">
+        <h1 className="mb-2 mt-3 text-stat font-bold sm:text-h2">
           {formatEventDate(isoDate)}
         </h1>
-        <p className="text-gray-400">
+        <p className="text-secondary">
           {responses.length}{' '}
           {responses.length === 1 ? 'response' : 'responses'}
         </p>
       </div>
 
-      <div className="rounded-lg border border-[#333333] bg-[#1a1a1a] p-6">
-        <h2 className="mb-4 text-sm font-medium text-[#9ca3af]">
+      <div className="rounded-card border border-line bg-surface p-6">
+        <h2 className="mb-4 text-sm font-medium text-secondary">
           Form link for this session
         </h2>
         <CopyLink path={`/feedback/${toEventSlug(isoDate)}`} />
       </div>
 
       {responses.length === 0 ? (
-        <div className="rounded-lg border border-[#333333] bg-[#1a1a1a] p-8 text-center">
-          <p className="text-gray-400">Nothing submitted for this date yet.</p>
+        <div className="rounded-card border border-line bg-surface p-8 text-center">
+          <p className="text-secondary">Nothing submitted for this date yet.</p>
         </div>
       ) : (
         <ul className="space-y-4">
           {responses.map((response) => (
             <li
               key={response._id}
-              className="rounded-lg border border-[#333333] bg-[#1a1a1a] p-6"
+              className="rounded-card border border-line bg-surface p-6"
             >
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 className="font-semibold">{response.fullName || 'Anonymous'}</h3>
                 {response.submittedAt ? (
                   <time
                     dateTime={response.submittedAt}
-                    className="text-xs text-gray-500"
+                    className="text-xs text-muted"
                   >
                     {new Intl.DateTimeFormat('en-GB', {
                       hour: '2-digit',
@@ -88,19 +88,19 @@ export default async function FeedbackSessionPage({ params }: Props) {
               {/* Keep and change side by side: the point of reading these is
                   the contrast, not either column on its own. */}
               <div className="mt-4 grid gap-4 md:grid-cols-2">
-                <div className="rounded-md border border-[#4ade80]/25 bg-[#4ade80]/5 p-4">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[#4ade80]">
+                <div className="rounded-input border border-line bg-raised p-4">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-positive">
                     ✓ Worked
                   </p>
-                  <p className="mt-2 whitespace-pre-wrap text-sm text-gray-200">
+                  <p className="mt-2 whitespace-pre-wrap text-sm text-secondary">
                     {response.liked}
                   </p>
                 </div>
-                <div className="rounded-md border border-[#ff6b6b]/25 bg-[#ff6b6b]/5 p-4">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[#ff6b6b]">
+                <div className="rounded-input border border-line bg-raised p-4">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-negative">
                     ✕ To improve
                   </p>
-                  <p className="mt-2 whitespace-pre-wrap text-sm text-gray-200">
+                  <p className="mt-2 whitespace-pre-wrap text-sm text-secondary">
                     {response.improve}
                   </p>
                 </div>

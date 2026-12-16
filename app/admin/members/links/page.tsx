@@ -24,15 +24,15 @@ export default async function MemberLinksPage({
   return (
     <div className="space-y-8">
       <header>
-        <Link href="/admin/members" className="text-sm text-gray-400 hover:text-white">← Members</Link>
-        <h1 className="mt-2 text-3xl font-bold">Member Links</h1>
-        <p className="mt-2 text-gray-400">
+        <Link href="/admin/members" className="text-ui font-medium text-lime underline-offset-4 hover:underline">← Members</Link>
+        <h1 className="mt-2 text-stat font-bold sm:text-h2">Member Links</h1>
+        <p className="mt-2 text-secondary">
           Link one Supabase account to one published, approved Sanity member to enable product publishing.
         </p>
       </header>
 
       {!links ? (
-        <p role="alert" className="text-red-300">
+        <p role="alert" className="text-negative">
           Could not load member links. Check that the admin member-link migration and server credential are configured.
         </p>
       ) : (
@@ -40,14 +40,14 @@ export default async function MemberLinksPage({
           <LinkMemberForm members={links.members} />
           <section aria-labelledby="existing-links" className="space-y-4">
             <h2 id="existing-links" className="text-xl font-semibold">Existing links</h2>
-            {links.rows.length === 0 && <p className="text-gray-400">No member links on this page.</p>}
+            {links.rows.length === 0 && <p className="text-secondary">No member links on this page.</p>}
             {links.rows.length > 0 && (
-              <ul className="divide-y divide-gray-800 rounded-lg border border-gray-800 bg-gray-900">
+              <ul className="divide-y divide-line rounded-card border border-line bg-surface">
                 {links.rows.map((row) => (
                   <li key={row.user_id} className="flex flex-wrap items-center justify-between gap-4 p-4">
                     <div className="min-w-0 break-words">
                       <p>{row.email ?? row.user_id}</p>
-                      <p className="text-sm text-gray-400">
+                      <p className="text-sm text-secondary">
                         {links.names.get(row.sanity_member_id) ?? `Unavailable member (${row.sanity_member_id})`}
                       </p>
                     </div>
@@ -58,9 +58,9 @@ export default async function MemberLinksPage({
             )}
             {(page > 1 || links.hasNext) && (
               <nav aria-label="Member link pages" className="flex gap-4 text-sm">
-                {page > 1 && <Link href={`${path}?page=${page - 1}`} className="underline">Previous</Link>}
+                {page > 1 && <Link href={`${path}?page=${page - 1}`} className="text-lime underline underline-offset-4">Previous</Link>}
                 <span>Page {page}</span>
-                {links.hasNext && <Link href={`${path}?page=${page + 1}`} className="underline">Next</Link>}
+                {links.hasNext && <Link href={`${path}?page=${page + 1}`} className="text-lime underline underline-offset-4">Next</Link>}
               </nav>
             )}
           </section>
