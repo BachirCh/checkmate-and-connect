@@ -1,3 +1,4 @@
+import { ButtonLink } from '@/components/ui/Button';
 import { verifySession } from '@/lib/auth/dal';
 import { client } from '@/lib/sanity/client';
 import FilterTabs from './components/FilterTabs';
@@ -47,13 +48,16 @@ export default async function MemberManagementPage({ searchParams }: Props) {
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold mb-2">Member Management</h1>
-          <p className="text-gray-400">
+          <h1 className="text-stat font-bold sm:text-h2 mb-2">Member Management</h1>
+          <p className="text-secondary">
             {members.length} {status} {members.length === 1 ? 'member' : 'members'}
           </p>
         </div>
+        <ButtonLink href="/admin/members/links" variant="secondary">
+          Member Links
+        </ButtonLink>
       </div>
 
       {/* Filter Tabs */}

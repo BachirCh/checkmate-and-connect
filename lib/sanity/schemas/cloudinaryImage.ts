@@ -13,6 +13,7 @@ import type { CloudinaryAsset } from 'sanity-plugin-cloudinary';
 export const CLOUDINARY_FOLDERS = {
   logos: 'checkmate/logos',
   pastEvents: 'checkmate/past-events',
+  products: 'checkmate/products',
   testimonials: 'checkmate/testimonials',
   upcomingPosts: 'checkmate/upcoming-posts',
 } as const;

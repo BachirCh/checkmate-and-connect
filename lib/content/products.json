@@ -1,0 +1,18 @@
+[
+  {
+    "id": "beepower-amosov-paste",
+    "title": "BeePower",
+    "sellerName": "Chakib Dekik",
+    "description": "Bee Power’s handmade Amosov paste combines beekeeper-selected honey with dried fruit, walnuts, and lemon. Each 250 g jar is ready to spread on toast or stir into yogurt.",
+    "website": "https://beepower.bio/",
+    "images": [
+      {
+        "src": "/img/beepower-jar.webp",
+        "alt": "Bee Power jar with a lilac label, beside dried fruit and walnuts",
+        "width": 1536,
+        "height": 1024,
+        "caption": "Jar shown for illustration."
+      }
+    ]
+  }
+]

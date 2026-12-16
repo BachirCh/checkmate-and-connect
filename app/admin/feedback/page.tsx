@@ -33,31 +33,31 @@ export default async function FeedbackSessionsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="mb-2 text-3xl font-bold">Feedback</h1>
-        <p className="text-gray-400">
+        <h1 className="mb-2 text-stat font-bold sm:text-h2">Feedback</h1>
+        <p className="text-secondary">
           {total} {total === 1 ? 'response' : 'responses'} across{' '}
           {sessions.length} {sessions.length === 1 ? 'session' : 'sessions'}
         </p>
       </div>
 
       {/* Share link for the next Wednesday */}
-      <div className="rounded-lg border border-[#333333] bg-[#1a1a1a] p-6">
-        <h2 className="text-sm font-medium text-[#9ca3af]">
+      <div className="rounded-card border border-line bg-surface p-6">
+        <h2 className="text-sm font-medium text-secondary">
           Share this with participants
         </h2>
         <p className="mb-4 mt-1 text-lg font-semibold">
           {nextWednesday.label}
         </p>
         <CopyLink path={`/feedback/${toEventSlug(nextWednesday.value)}`} />
-        <p className="mt-3 text-xs text-gray-500">
+        <p className="mt-3 text-xs text-muted">
           Any date works — swap the six digits for DDMMYY of the session you want.
         </p>
       </div>
 
       {/* Sessions */}
       {sessions.length === 0 ? (
-        <div className="rounded-lg border border-[#333333] bg-[#1a1a1a] p-8 text-center">
-          <p className="text-gray-400">
+        <div className="rounded-card border border-line bg-surface p-8 text-center">
+          <p className="text-secondary">
             No feedback yet. Share the link above on Wednesday.
           </p>
         </div>
@@ -67,17 +67,17 @@ export default async function FeedbackSessionsPage() {
             <li key={session.eventDate}>
               <Link
                 href={`/admin/feedback/${toEventSlug(session.eventDate)}`}
-                className="flex items-center justify-between rounded-lg border border-[#333333] bg-[#1a1a1a] p-5 transition-colors hover:border-white/30"
+                className="flex items-center justify-between rounded-card border border-line bg-surface p-5 transition-colors hover:border-ink/30"
               >
                 <span>
                   <span className="block font-semibold">
                     {formatEventDate(session.eventDate)}
                   </span>
-                  <span className="mt-1 block text-xs text-gray-500">
+                  <span className="mt-1 block text-xs text-muted">
                     {session.eventDate}
                   </span>
                 </span>
-                <span className="text-sm text-[#9ca3af]">
+                <span className="text-sm text-secondary">
                   {session.count} {session.count === 1 ? 'response' : 'responses'}
                 </span>
               </Link>

@@ -13,6 +13,17 @@ export const membersQuery = `*[_type == "member" && status == "approved"] | orde
   approvedAt
 }`;
 
+export const productsQuery = `*[
+  _type == "product" && seller->_type == "member" && seller->status == "approved"
+] | order(_createdAt desc) {
+  "id": _id,
+  title,
+  description,
+  website,
+  "sellerName": seller->name,
+  "cover": images[0]{image, alt, caption}
+}`;
+
 /**
  * Homepage image collections.
  *

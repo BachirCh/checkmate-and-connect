@@ -23,7 +23,8 @@ const PATHS_BY_TYPE: Record<string, string[]> = {
   pastEvent: ['/'],
   testimonial: ['/'],
   upcomingPost: [],
-  member: ['/members'],
+  member: ['/members', '/products'],
+  product: ['/products'],
 };
 
 export async function POST(req: NextRequest) {

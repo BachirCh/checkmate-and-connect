@@ -5,6 +5,8 @@ import { approveMember, rejectMember, deleteMember } from '@/app/actions/members
 import { urlFor } from '@/lib/sanity/imageUrl';
 import EditMemberModal from './EditMemberModal';
 
+const rowAction = 'inline-flex min-h-9 items-center rounded-pill border border-line px-3 text-micro font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime disabled:cursor-not-allowed disabled:opacity-50';
+
 type Member = {
   _id: string;
   name: string;
@@ -39,7 +41,7 @@ export default function MemberRow({ member }: MemberRowProps) {
   );
 
   return (
-    <tr className="border-b border-gray-800 hover:bg-gray-900 transition-colors">
+    <tr className="border-b border-line transition-colors last:border-b-0 hover:bg-raised">
       {/* Photo */}
       <td className="p-4">
         {/* Photos are no longer collected at /join, so only older members
@@ -54,7 +56,7 @@ export default function MemberRow({ member }: MemberRowProps) {
         ) : (
           <div
             aria-hidden
-            className="grid w-12 h-12 place-items-center rounded-full bg-gray-800 font-medium text-gray-400"
+            className="grid w-12 h-12 place-items-center rounded-full bg-raised font-medium text-secondary"
           >
             {member.name.trim().charAt(0).toUpperCase()}
           </div>
@@ -64,14 +66,14 @@ export default function MemberRow({ member }: MemberRowProps) {
       {/* Name/Title */}
       <td className="p-4">
         <div className="font-medium">{member.name}</div>
-        <div className="text-sm text-gray-400">{member.jobTitle}</div>
+        <div className="text-sm text-secondary">{member.jobTitle}</div>
       </td>
 
       {/* Company */}
-      <td className="p-4 text-gray-300">{member.company || '-'}</td>
+      <td className="p-4 text-secondary">{member.company || '-'}</td>
 
       {/* Submitted */}
-      <td className="p-4 text-gray-400 text-sm">
+      <td className="p-4 text-secondary text-sm">
         {new Date(member.submittedAt).toLocaleDateString()}
       </td>
 
@@ -84,7 +86,7 @@ export default function MemberRow({ member }: MemberRowProps) {
                 <button
                   type="submit"
                   disabled={approvePending}
-                  className="px-3 py-1 text-sm bg-green-600 text-white rounded hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  className={`${rowAction} bg-lime text-canvas hover:bg-lime/90`}
                 >
                   {approvePending ? 'Approving...' : 'Approve'}
                 </button>
@@ -93,7 +95,7 @@ export default function MemberRow({ member }: MemberRowProps) {
                 <button
                   type="submit"
                   disabled={rejectPending}
-                  className="px-3 py-1 text-sm bg-red-600 text-white rounded hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  className={`${rowAction} text-negative hover:bg-canvas`}
                 >
                   {rejectPending ? 'Rejecting...' : 'Reject'}
                 </button>
@@ -102,7 +104,7 @@ export default function MemberRow({ member }: MemberRowProps) {
           )}
           <button
             onClick={() => setEditOpen(true)}
-            className="px-3 py-1 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
+            className={`${rowAction} text-ink hover:bg-canvas`}
           >
             Edit
           </button>
@@ -110,7 +112,7 @@ export default function MemberRow({ member }: MemberRowProps) {
             <button
               type="submit"
               disabled={deletePending}
-              className="px-3 py-1 text-sm bg-gray-600 text-white rounded hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className={`${rowAction} text-negative hover:bg-canvas`}
             >
               {deletePending ? 'Deleting...' : 'Delete'}
             </button>
@@ -119,13 +121,13 @@ export default function MemberRow({ member }: MemberRowProps) {
 
         {/* Error messages */}
         {approveState?.error && (
-          <p className="text-xs text-red-400 mt-1">{approveState.error}</p>
+          <p className="text-xs text-negative mt-1">{approveState.error}</p>
         )}
         {rejectState?.error && (
-          <p className="text-xs text-red-400 mt-1">{rejectState.error}</p>
+          <p className="text-xs text-negative mt-1">{rejectState.error}</p>
         )}
         {deleteState?.error && (
-          <p className="text-xs text-red-400 mt-1">{deleteState.error}</p>
+          <p className="text-xs text-negative mt-1">{deleteState.error}</p>
         )}
 
         {/* Edit Modal — must be inside <td> to avoid <tbody> > <div> nesting error */}

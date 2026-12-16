@@ -37,52 +37,52 @@ export default async function AdminDashboard() {
     <div className="space-y-8">
       {/* Welcome message */}
       <div>
-        <h1 className="text-3xl font-bold mb-2">Dashboard</h1>
-        <p className="text-[#9ca3af]">Welcome, {session.email}</p>
+        <h1 className="text-stat font-bold sm:text-h2 mb-2">Dashboard</h1>
+        <p className="text-secondary">Welcome, {session.email}</p>
       </div>
 
       {/* Member Stats */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <Link href="/admin/members?status=pending">
-          <div className="bg-[#1a1a1a] border border-[#333333] rounded-lg p-6 hover:border-white/30 transition-colors cursor-pointer">
+          <div className="bg-surface border border-line rounded-card p-6 hover:border-ink/30 transition-colors cursor-pointer">
             <div className="flex items-center gap-3 mb-3">
               <span className="text-2xl">⏳</span>
-              <h2 className="text-sm font-medium text-[#9ca3af]">Pending Members</h2>
+              <h2 className="text-sm font-medium text-secondary">Pending Members</h2>
             </div>
-            <p className="text-4xl font-bold">{pendingCount}</p>
-            <p className="text-xs text-gray-500 mt-2">Awaiting approval</p>
+            <p className="font-display text-stat font-bold tabular-nums">{pendingCount}</p>
+            <p className="text-xs text-muted mt-2">Awaiting approval</p>
           </div>
         </Link>
 
         <Link href="/admin/members?status=approved">
-          <div className="bg-[#1a1a1a] border border-[#333333] rounded-lg p-6 hover:border-white/30 transition-colors cursor-pointer">
+          <div className="bg-surface border border-line rounded-card p-6 hover:border-ink/30 transition-colors cursor-pointer">
             <div className="flex items-center gap-3 mb-3">
               <span className="text-2xl">👥</span>
-              <h2 className="text-sm font-medium text-[#9ca3af]">Total Members</h2>
+              <h2 className="text-sm font-medium text-secondary">Total Members</h2>
             </div>
-            <p className="text-4xl font-bold">{approvedCount}</p>
-            <p className="text-xs text-gray-500 mt-2">All approved members</p>
+            <p className="font-display text-stat font-bold tabular-nums">{approvedCount}</p>
+            <p className="text-xs text-muted mt-2">All approved members</p>
           </div>
         </Link>
 
-        <div className="bg-[#1a1a1a] border border-[#333333] rounded-lg p-6">
+        <div className="bg-surface border border-line rounded-card p-6">
           <div className="flex items-center gap-3 mb-3">
             <span className="text-2xl">📈</span>
-            <h2 className="text-sm font-medium text-[#9ca3af]">Recent Activity</h2>
+            <h2 className="text-sm font-medium text-secondary">Recent Activity</h2>
           </div>
-          <p className="text-4xl font-bold">{recentCount}</p>
-          <p className="text-xs text-gray-500 mt-2">Last 7 days</p>
+          <p className="font-display text-stat font-bold tabular-nums">{recentCount}</p>
+          <p className="text-xs text-muted mt-2">Last 7 days</p>
         </div>
       </div>
 
       {/* Pending Members Preview */}
       {pendingMembers.length > 0 && (
-        <div className="bg-[#1a1a1a] border border-[#333333] rounded-lg p-6">
+        <div className="bg-surface border border-line rounded-card p-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold">Pending Review</h2>
             <Link
               href="/admin/members?status=pending"
-              className="text-sm text-[#9ca3af] hover:text-white transition-colors"
+              className="text-ui font-medium text-lime underline-offset-4 hover:underline"
             >
               View all →
             </Link>
@@ -90,18 +90,18 @@ export default async function AdminDashboard() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-[#333333]">
-                  <th className="text-left py-2 text-[#9ca3af] font-medium">Name</th>
-                  <th className="text-left py-2 text-[#9ca3af] font-medium">Role</th>
-                  <th className="text-left py-2 text-[#9ca3af] font-medium">Submitted</th>
+                <tr className="border-b border-line">
+                  <th className="text-left py-2 text-secondary font-medium">Name</th>
+                  <th className="text-left py-2 text-secondary font-medium">Role</th>
+                  <th className="text-left py-2 text-secondary font-medium">Submitted</th>
                 </tr>
               </thead>
               <tbody>
                 {pendingMembers.map((member) => (
-                  <tr key={member._id} className="border-b border-[#333333]/50 last:border-0">
-                    <td className="py-3 text-white">{member.name}</td>
-                    <td className="py-3 text-gray-400">{member.jobTitle}</td>
-                    <td className="py-3 text-gray-500">
+                  <tr key={member._id} className="border-b border-line/50 last:border-0">
+                    <td className="py-3 text-ink">{member.name}</td>
+                    <td className="py-3 text-secondary">{member.jobTitle}</td>
+                    <td className="py-3 text-muted">
                       {new Date(member._createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                     </td>
                   </tr>
@@ -118,7 +118,7 @@ export default async function AdminDashboard() {
           <h2 className="text-2xl font-bold">Site content</h2>
           <Link
             href="/studio"
-            className="text-sm text-[#9ca3af] hover:text-white transition-colors"
+            className="text-ui font-medium text-lime underline-offset-4 hover:underline"
           >
             Open Studio →
           </Link>
@@ -127,13 +127,13 @@ export default async function AdminDashboard() {
           {contentCards.map((card) => (
             <div
               key={card.label}
-              className="bg-[#1a1a1a] p-6 rounded-lg border border-[#333333]"
+              className="bg-surface p-6 rounded-card border border-line"
             >
               <div className="flex items-center gap-3 mb-3">
                 <span className="text-2xl">{card.icon}</span>
-                <p className="text-[#9ca3af] text-sm">{card.label}</p>
+                <p className="text-secondary text-sm">{card.label}</p>
               </div>
-              <p className="text-4xl font-bold">{card.count}</p>
+              <p className="font-display text-stat font-bold tabular-nums">{card.count}</p>
             </div>
           ))}
         </div>

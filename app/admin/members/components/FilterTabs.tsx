@@ -22,16 +22,16 @@ export default function FilterTabs() {
   ];
 
   return (
-    <div className="border-b border-gray-800">
-      <div className="flex gap-8">
+    <div className="border-b border-line">
+      <div className="flex flex-wrap gap-x-6">
         {tabs.map((tab) => (
           <button
             key={tab.value}
             onClick={() => handleFilterChange(tab.value)}
-            className={`pb-4 px-1 font-medium transition-colors ${
+            className={`border-b-2 px-1 pb-3 text-ui font-medium transition-colors focus-visible:outline-2 focus-visible:outline-lime ${
               currentStatus === tab.value
-                ? 'border-b-2 border-white text-white'
-                : 'text-gray-400 hover:text-white'
+                ? 'border-lime text-lime'
+                : 'border-transparent text-secondary hover:text-ink'
             }`}
           >
             {tab.label}
