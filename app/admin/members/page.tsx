@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { verifySession } from '@/lib/auth/dal';
 import { client } from '@/lib/sanity/client';
 import FilterTabs from './components/FilterTabs';
@@ -47,13 +48,16 @@ export default async function MemberManagementPage({ searchParams }: Props) {
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold mb-2">Member Management</h1>
           <p className="text-gray-400">
             {members.length} {status} {members.length === 1 ? 'member' : 'members'}
           </p>
         </div>
+        <Link href="/admin/members/links" className="rounded-md bg-gray-800 px-3 py-2 hover:bg-gray-700">
+          Member Links
+        </Link>
       </div>
 
       {/* Filter Tabs */}
