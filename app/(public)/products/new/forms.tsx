@@ -6,7 +6,7 @@ import {
   MAX_PRODUCT_PHOTO_BYTES, MAX_PRODUCT_PHOTOS, PRODUCT_ALT_LIMIT, PRODUCT_DESCRIPTION_LIMIT,
   PRODUCT_PHOTO_TYPES, PRODUCT_TITLE_LIMIT, PRODUCT_WEBSITE_LIMIT,
 } from '@/lib/products/limits';
-import { publishListing, sendProductCode, uploadListingPhoto, verifyProductCode } from './actions';
+import { submitListing, sendProductCode, uploadListingPhoto, verifyProductCode } from './actions';
 
 const inputClass = 'mt-2 block w-full rounded-card border border-line bg-raised px-4 py-3 text-ink focus-visible:outline-2 focus-visible:outline-lime';
 
@@ -75,7 +75,7 @@ export function ProductForm({ submission }: { submission: string }) {
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState('');
   const [error, setError] = useState('');
-  const [published, setPublished] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -92,11 +92,12 @@ export function ProductForm({ submission }: { submission: string }) {
     }
     const form = new FormData(event.currentTarget);
     const title = String(form.get('title') ?? '');
+    const sellerName = String(form.get('sellerName') ?? '');
     const description = String(form.get('description') ?? '');
     const website = String(form.get('website') ?? '');
     const alts = files.map((_, i) => String(form.get(`alt-${i}`) ?? '').trim());
-    if (!title.trim() || !description.trim() || !/^https?:\/\//i.test(website.trim())) {
-      setError('Enter a title, a description, and an HTTP or HTTPS link.');
+    if (!title.trim() || !sellerName.trim() || !description.trim() || !/^https?:\/\//i.test(website.trim())) {
+      setError('Enter your name, a title, a description, and an HTTP or HTTPS link.');
       return;
     }
 
@@ -127,12 +128,12 @@ export function ProductForm({ submission }: { submission: string }) {
         photos.push({ receipt, alt: alts[index] });
       }
 
-      setProgress('Publishing…');
-      const result = await publishListing({ submission, title, description, website, photos });
-      if (result.published) setPublished(true);
-      else setError(result.error ?? 'The listing could not be published.');
+      setProgress('Submitting…');
+      const result = await submitListing({ submission, title, sellerName, description, website, photos });
+      if (result.submitted) setSubmitted(true);
+      else setError(result.error ?? 'The product could not be submitted.');
     } catch {
-      setError('The listing could not be published. Please try again.');
+      setError('The product could not be submitted. Please try again.');
     } finally {
       setProgress('');
       setBusy(false);
@@ -140,9 +141,10 @@ export function ProductForm({ submission }: { submission: string }) {
     }
   }
 
-  if (published) return (
+  if (submitted) return (
     <div className="space-y-4">
-      <h2 role="status" className="font-display text-2xl font-bold">Your product is published.</h2>
+      <h2 role="status" className="font-display text-2xl font-bold">Thanks, your product is submitted.</h2>
+      <p>An organizer will review it, and it will appear in the catalogue once approved.</p>
       <ButtonLink href="/products">View catalogue</ButtonLink>
     </div>
   );
@@ -150,6 +152,10 @@ export function ProductForm({ submission }: { submission: string }) {
   return (
     <form method="post" onSubmit={submit} className="space-y-5">
       <fieldset disabled={busy} className="space-y-5">
+        <label className="block">
+          Your name or brand
+          <input className={inputClass} name="sellerName" required maxLength={PRODUCT_TITLE_LIMIT} />
+        </label>
         <label className="block">
           Product title
           <input className={inputClass} name="title" required maxLength={PRODUCT_TITLE_LIMIT} />
@@ -183,7 +189,7 @@ export function ProductForm({ submission }: { submission: string }) {
               placeholder="Briefly describe the photo (optional)" />
           </label>
         ))}
-        <Button type="submit" disabled={files.length > MAX_PRODUCT_PHOTOS}>Publish</Button>
+        <Button type="submit" disabled={files.length > MAX_PRODUCT_PHOTOS}>Submit for review</Button>
       </fieldset>
       {progress && <p role="status">{progress}</p>}
       {error && <p role="alert">{error}</p>}

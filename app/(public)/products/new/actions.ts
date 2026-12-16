@@ -1,6 +1,5 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { getProductAccess } from '@/lib/products/access';
@@ -18,6 +17,7 @@ const signedToken = z.string().max(4096);
 const listingSchema = z.object({
   submission: signedToken,
   title: z.string().trim().min(1).max(PRODUCT_TITLE_LIMIT),
+  sellerName: z.string().trim().min(1).max(PRODUCT_TITLE_LIMIT),
   description: z.string().trim().min(1).max(PRODUCT_DESCRIPTION_LIMIT),
   website: z.string().trim().max(PRODUCT_WEBSITE_LIMIT)
     .pipe(z.url({ protocol: /^https?$/, hostname: /./ })),
@@ -31,8 +31,8 @@ export async function sendProductCode(email: string) {
   const parsed = emailSchema.safeParse(email);
   if (!parsed.success) return { error: 'Enter a valid email address.' };
   const supabase = await createClient();
-  await supabase.auth.signInWithOtp({ email: parsed.data, options: { shouldCreateUser: false } });
-  // Use the same response for unknown accounts and delivery errors.
+  await supabase.auth.signInWithOtp({ email: parsed.data, options: { shouldCreateUser: true } });
+  // Same response whether or not delivery succeeded.
   return {};
 }
 
@@ -58,7 +58,7 @@ export async function uploadListingPhoto(formData: FormData) {
   if (!submission.success || !(file instanceof File)) return { error: 'Choose an image to upload.' };
   try {
     const access = await getProductAccess();
-    if (access.status !== 'approved') return { error: 'An approved member account is required.' };
+    if (access.status !== 'signed-in') return { error: 'Sign in with your email to upload photos.' };
     const submissionId = readProductSubmission(access.userId, submission.data);
     if (!submissionId) return { error: 'This form has expired. Reload the page and try again.' };
     const receipt = await uploadProductPhoto(access.userId, submissionId, file);
@@ -68,13 +68,13 @@ export async function uploadListingPhoto(formData: FormData) {
   }
 }
 
-export async function publishListing(input: unknown) {
+export async function submitListing(input: unknown) {
   const parsed = listingSchema.safeParse(input);
   if (!parsed.success) return { error: 'Check the listing details, link, and photo descriptions.' };
-  const { submission, title, description, website, photos } = parsed.data;
+  const { submission, title, sellerName, description, website, photos } = parsed.data;
   try {
     const access = await getProductAccess();
-    if (access.status !== 'approved') return { error: 'Your account must be linked to an approved profile to publish.' };
+    if (access.status !== 'signed-in') return { error: 'Sign in with your email to submit a product.' };
     const submissionId = readProductSubmission(access.userId, submission);
     if (!submissionId) return { error: 'This form has expired. Reload the page and try again.' };
 
@@ -97,17 +97,16 @@ export async function publishListing(input: unknown) {
       await writeClient.transaction()
         .create({ _id: markerId, _type: 'productSubmission' })
         .create({
-          _type: 'product', title, description, website, images,
-          seller: { _type: 'reference', _ref: access.memberId },
+          _type: 'product', title, sellerName, description, website, images,
+          status: 'pending',
         })
         .commit({ visibility: 'sync' });
     } catch (error) {
       if (!(await writeClient.getDocument(markerId))) throw error;
     }
 
-    revalidatePath('/products');
-    return { published: true };
+    return { submitted: true };
   } catch {
-    return { error: 'The listing could not be published. Try again.' };
+    return { error: 'The product could not be submitted. Try again.' };
   }
 }

@@ -14,13 +14,14 @@ export const membersQuery = `*[_type == "member" && status == "approved"] | orde
 }`;
 
 export const productsQuery = `*[
-  _type == "product" && seller->_type == "member" && seller->status == "approved"
+  _type == "product" && coalesce(status, "approved") == "approved"
+  && (!defined(seller) || seller->status == "approved")
 ] | order(_createdAt desc) {
   "id": _id,
   title,
   description,
   website,
-  "sellerName": seller->name,
+  "sellerName": coalesce(seller->name, sellerName),
   "cover": images[0]{image, alt, caption}
 }`;
 

@@ -13,6 +13,28 @@ export default defineType({
       validation: (Rule) => Rule.required(),
     }),
     defineField({
+      name: 'status',
+      title: 'Review status',
+      type: 'string',
+      description: 'Member submissions arrive as Pending. Set to Approved to show the product on /products.',
+      options: {
+        list: [
+          { title: 'Pending review', value: 'pending' },
+          { title: 'Approved', value: 'approved' },
+          { title: 'Rejected', value: 'rejected' },
+        ],
+        layout: 'radio',
+      },
+      initialValue: 'approved',
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: 'sellerName',
+      title: 'Seller name (as submitted)',
+      type: 'string',
+      description: 'Shown publicly when no member profile is selected below.',
+    }),
+    defineField({
       name: 'description',
       title: 'Description',
       type: 'text',
@@ -33,8 +55,9 @@ export default defineType({
         filter: 'status == "approved"',
         disableNew: true,
       },
+      description: 'Optional. Select a member to credit them instead of the submitted name.',
       validation: (Rule) =>
-        Rule.required().custom(async (seller, { getClient }) => {
+        Rule.custom(async (seller, { getClient }) => {
           if (!seller?._ref) return true;
 
           const approved = await getClient({ apiVersion: '2025-02-19' })
@@ -80,6 +103,11 @@ export default defineType({
     }),
   ],
   preview: {
-    select: { title: 'title', subtitle: 'seller.name', media: 'images.0.image' },
+    select: { title: 'title', seller: 'seller.name', name: 'sellerName', status: 'status', media: 'images.0.image' },
+    prepare: ({ title, seller, name, status, media }) => ({
+      title,
+      subtitle: `${status === 'pending' ? '⏳ Pending · ' : status === 'rejected' ? '✗ Rejected · ' : ''}${seller ?? name ?? ''}`,
+      media,
+    }),
   },
 });
