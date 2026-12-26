@@ -81,6 +81,7 @@ jobs:
 
       - name: Deploy website and Worker secrets
         env:
+          SITE_URL: ${{ vars.SITE_URL }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           SANITY_WRITE_TOKEN: ${{ secrets.SANITY_WRITE_TOKEN }}
@@ -91,9 +92,23 @@ jobs:
           : "${CLOUDFLARE_ACCOUNT_ID:?Set the CLOUDFLARE_ACCOUNT_ID GitHub variable}"
           : "${CLOUDFLARE_API_TOKEN:?Set the CLOUDFLARE_API_TOKEN GitHub secret}"
           secrets_file=$(mktemp "$RUNNER_TEMP/worker-secrets.XXXXXX")
-          trap 'rm -f "$secrets_file"' EXIT
-          node - "$secrets_file" <<'NODE'
-          const {writeFileSync} = require('node:fs');
+          # Keep the generated config next to wrangler.jsonc so its relative paths still work.
+          config_file=$(mktemp .wrangler-production.XXXXXX.json)
+          trap 'rm -f "$secrets_file" "$config_file"' EXIT
+          node - "$secrets_file" "$config_file" <<'NODE'
+          const {readFileSync, writeFileSync} = require('node:fs');
+          const {isIP} = require('node:net');
+          const ts = require('typescript');
+          const site = URL.parse(process.env.SITE_URL ?? '');
+          if (!site || site.href !== `https://${site.hostname}/`
+              || !/^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(site.hostname) || isIP(site.hostname)) {
+            throw new Error('Set SITE_URL to an HTTPS origin, e.g. https://app.example.com');
+          }
+          const baseConfig = 'wrangler.jsonc';
+          const {config, error} = ts.parseConfigFileTextToJson(baseConfig, readFileSync(baseConfig, 'utf8'));
+          if (error) throw new Error(ts.flattenDiagnosticMessageText(error.messageText, '\n'));
+          config.routes = [{pattern: site.hostname, custom_domain: true}];
+          writeFileSync(process.argv[3], JSON.stringify(config));
           const keys = [
             'SANITY_WRITE_TOKEN', 'SANITY_WEBHOOK_SECRET',
             'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET',
@@ -107,7 +122,7 @@ jobs:
             Object.fromEntries(keys.map((key) => [key, process.env[key]])),
           ));
           NODE
-          npm exec -- opennextjs-cloudflare deploy --secrets-file "$secrets_file"
+          npm exec -- opennextjs-cloudflare deploy --config "$config_file" --secrets-file "$secrets_file"
 
       - name: Deploy Sanity Studio and schemas
         if: steps.studio.outputs.deploy == 'true'
