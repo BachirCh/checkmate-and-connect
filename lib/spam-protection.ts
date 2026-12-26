@@ -16,12 +16,14 @@
 // Sufficient for MVP; migrate to Redis (Upstash) for production scale if needed.
 const rateLimitStore = new Map<string, { count: number; resetAt: number }>();
 
+type HoneypotFields = Partial<Record<'_honey' | 'honeypot' | '_url', string | null>>;
+
 /**
  * Check honeypot field to detect bots
  * @param formData - Form data object
  * @returns true if spam detected, false otherwise
  */
-export function checkHoneypot(formData: Record<string, any>): boolean {
+export function checkHoneypot(formData: HoneypotFields): boolean {
   // Check for honeypot field (should be empty for legitimate users)
   const honeypotField = formData._honey || formData.honeypot || formData._url;
 

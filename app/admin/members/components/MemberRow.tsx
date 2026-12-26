@@ -1,17 +1,18 @@
 'use client';
 
 import { useActionState, useState } from 'react';
+import type { SanityImageSource } from '@sanity/image-url';
 import { approveMember, rejectMember, deleteMember } from '@/app/actions/members';
 import { urlFor } from '@/lib/sanity/imageUrl';
 import EditMemberModal from './EditMemberModal';
 
 const rowAction = 'inline-flex min-h-9 items-center rounded-pill border border-line px-3 text-micro font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime disabled:cursor-not-allowed disabled:opacity-50';
 
-type Member = {
+export type Member = {
   _id: string;
   name: string;
   slug: { current: string };
-  photo: any;
+  photo?: SanityImageSource | null;
   jobTitle: string;
   company?: string;
   linkedIn?: string;
@@ -131,11 +132,9 @@ export default function MemberRow({ member }: MemberRowProps) {
         )}
 
         {/* Edit Modal — must be inside <td> to avoid <tbody> > <div> nesting error */}
-        <EditMemberModal
-          member={member}
-          open={editOpen}
-          onClose={() => setEditOpen(false)}
-        />
+        {editOpen && (
+          <EditMemberModal member={member} onClose={() => setEditOpen(false)} />
+        )}
       </td>
     </tr>
   );

@@ -1,3 +1,4 @@
+import type { SanityImageSource } from '@sanity/image-url';
 import { urlFor } from '@/lib/sanity/imageUrl';
 import { Icon } from '@/components/ui/Icon';
 import { isRole, roleArt, roleLabel } from '@/lib/content/roles';
@@ -5,7 +6,7 @@ import { isRole, roleArt, roleLabel } from '@/lib/content/roles';
 export type DirectoryMember = {
   _id: string;
   name: string;
-  photo?: unknown;
+  photo?: SanityImageSource | null;
   jobTitle: string;
   company?: string;
   linkedIn?: string;

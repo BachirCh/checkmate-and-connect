@@ -36,7 +36,7 @@ const BASE_URL = __ENV.BASE_URL || 'http://localhost:3000';
 // Expected endpoints: /api/submit-member or /api/contact
 const ENDPOINT = `${BASE_URL}/api/health`;
 
-export default function () {
+export default function runRateLimitTest() {
   // Simulate rapid-fire bot submissions (10 requests/second per user)
   // With 20 users, this creates 200 req/s load
 

@@ -1,17 +1,4 @@
-import MemberRow from './MemberRow';
-
-type Member = {
-  _id: string;
-  name: string;
-  slug: { current: string };
-  photo: any;
-  jobTitle: string;
-  company?: string;
-  linkedIn?: string;
-  status: string;
-  submittedAt: string;
-  approvedAt?: string;
-};
+import MemberRow, { type Member } from './MemberRow';
 
 type MemberTableProps = {
   members: Member[];

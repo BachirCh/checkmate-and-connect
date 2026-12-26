@@ -25,13 +25,15 @@ const LINKS = [
 ];
 
 export default function Navbar() {
-  const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const [previousPathname, setPreviousPathname] = useState(pathname);
 
-  // Close the drawer on navigation
-  useEffect(() => {
+  // Reset the drawer before rendering a different route.
+  if (pathname !== previousPathname) {
+    setPreviousPathname(pathname);
     setOpen(false);
-  }, [pathname]);
+  }
 
   // Don't let the page scroll behind an open drawer
   useEffect(() => {

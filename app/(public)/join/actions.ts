@@ -6,7 +6,16 @@ import { serverMemberSubmissionSchema } from '@/lib/validations/member-submissio
 import { checkHoneypot, rateLimit } from '@/lib/spam-protection';
 import { normaliseLinkedIn } from '@/lib/linkedin';
 
-export async function submitMemberAction(prevState: any, formData: FormData) {
+type MemberSubmissionState = {
+  success: false;
+  error: string;
+  fieldErrors?: Record<string, string>;
+};
+
+export async function submitMemberAction(
+  _prevState: MemberSubmissionState | null,
+  formData: FormData,
+): Promise<MemberSubmissionState> {
   try {
     // Extract fields from FormData
     const name = formData.get('name') as string;
@@ -43,11 +52,12 @@ export async function submitMemberAction(prevState: any, formData: FormData) {
 
     if (!validationResult.success) {
       const fieldErrors: Record<string, string> = {};
-      validationResult.error.issues.forEach((err: any) => {
-        if (err.path[0]) {
-          fieldErrors[err.path[0] as string] = err.message;
+      for (const { path, message } of validationResult.error.issues) {
+        const field = path[0];
+        if (typeof field === 'string') {
+          fieldErrors[field] = message;
         }
-      });
+      }
       return {
         success: false,
         error: 'Please fix the errors in the form.',

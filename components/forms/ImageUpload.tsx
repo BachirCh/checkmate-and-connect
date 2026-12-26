@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, type ChangeEvent } from 'react';
 
 interface ImageUploadProps {
   label: string;
@@ -19,41 +19,18 @@ export default function ImageUpload({
   onChange,
   value,
 }: ImageUploadProps) {
-  const [preview, setPreview] = useState<string | null>(null);
-  const objectUrlRef = useRef<string | null>(null);
+  const previewRef = useRef<HTMLImageElement>(null);
 
-  // Create preview when file changes
   useEffect(() => {
-    if (value) {
-      // Revoke old object URL to free memory
-      if (objectUrlRef.current) {
-        URL.revokeObjectURL(objectUrlRef.current);
-      }
+    const image = previewRef.current;
+    if (!value || !image) return;
 
-      // Create new preview
-      const url = URL.createObjectURL(value);
-      objectUrlRef.current = url;
-      setPreview(url);
-    } else {
-      // Revoke and clear preview
-      if (objectUrlRef.current) {
-        URL.revokeObjectURL(objectUrlRef.current);
-        objectUrlRef.current = null;
-      }
-      setPreview(null);
-    }
+    const url = URL.createObjectURL(value);
+    image.src = url;
+    return () => URL.revokeObjectURL(url);
   }, [value]);
 
-  // Cleanup on unmount
-  useEffect(() => {
-    return () => {
-      if (objectUrlRef.current) {
-        URL.revokeObjectURL(objectUrlRef.current);
-      }
-    };
-  }, []);
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     onChange(file);
   };
@@ -79,8 +56,8 @@ export default function ImageUpload({
         {/* Square preview matching the directory grid, so people see the crop
             they will actually get rather than a circle that lies about it. */}
         <div className="h-20 w-20 shrink-0 overflow-hidden rounded-input border border-line bg-raised">
-          {preview ? (
-            <img src={preview} alt="" className="h-full w-full object-cover" />
+          {value ? (
+            <img ref={previewRef} alt="" className="h-full w-full object-cover" />
           ) : (
             <div
               aria-hidden

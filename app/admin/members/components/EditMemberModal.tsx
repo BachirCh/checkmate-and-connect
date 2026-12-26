@@ -13,26 +13,15 @@ type EditMemberModalProps = {
     company?: string;
     linkedIn?: string;
   };
-  open: boolean;
   onClose: () => void;
 };
 
-export default function EditMemberModal({ member, open, onClose }: EditMemberModalProps) {
-  // Local state for form fields
+export default function EditMemberModal({ member, onClose }: EditMemberModalProps) {
+  // The parent mounts a fresh form each time the modal opens.
   const [name, setName] = useState(member.name);
   const [jobTitle, setJobTitle] = useState(member.jobTitle);
   const [company, setCompany] = useState(member.company || '');
   const [linkedIn, setLinkedIn] = useState(member.linkedIn || '');
-
-  // Reset form when modal opens
-  useEffect(() => {
-    if (open) {
-      setName(member.name);
-      setJobTitle(member.jobTitle);
-      setCompany(member.company || '');
-      setLinkedIn(member.linkedIn || '');
-    }
-  }, [open, member]);
 
   // Wire editMember Server Action with useActionState
   const [editState, editAction, editPending] = useActionState(
@@ -51,8 +40,6 @@ export default function EditMemberModal({ member, open, onClose }: EditMemberMod
       onClose();
     }
   }, [editState, onClose]);
-
-  if (!open) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">

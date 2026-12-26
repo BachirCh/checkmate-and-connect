@@ -5,12 +5,14 @@ import Link from 'next/link';
 export default async function AdminDashboard() {
   const session = await verifySession();
 
-  const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
   const [memberStats, contentStats, pendingMembers] = await Promise.all([
     Promise.all([
       client.fetch<number>(`count(*[_type == "member" && status == "pending"])`),
       client.fetch<number>(`count(*[_type == "member" && status == "approved"])`),
-      client.fetch<number>(`count(*[_type == "member" && approvedAt > $weekAgo])`, { weekAgo }),
+      client.fetch<number>(
+        `count(*[_type == "member" && dateTime(approvedAt) > dateTime(now()) - $weekInSeconds])`,
+        { weekInSeconds: 7 * 24 * 60 * 60 },
+      ),
     ]),
     Promise.all([
       client.fetch<number>(`count(*[_type == "logo"])`),

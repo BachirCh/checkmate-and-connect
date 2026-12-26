@@ -1,8 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { fieldClass } from '@/components/forms/FormField';
 import { buttonClass } from '@/components/ui/Button';
+
+// The origin is constant for the lifetime of the page, so there is nothing to subscribe to.
+const subscribeToOrigin = () => () => {};
+const getOrigin = () => window.location.origin;
+const getServerOrigin = () => '';
 
 /**
  * The share link, with a one-click copy.
@@ -12,16 +17,13 @@ import { buttonClass } from '@/components/ui/Button';
  * pointing at the wrong host is worse than no button.
  */
 export default function CopyLink({ path }: { path: string }) {
-  const [origin, setOrigin] = useState('');
+  const origin = useSyncExternalStore(subscribeToOrigin, getOrigin, getServerOrigin);
   const [copied, setCopied] = useState(false);
-
-  useEffect(() => setOrigin(window.location.origin), []);
-
-  const url = origin ? `${origin}${path}` : path;
+  const url = `${origin}${path}`;
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(`${getOrigin()}${path}`);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {

@@ -10,8 +10,13 @@ const loginSchema = z.object({
   password: z.string().min(8, 'Password must be at least 8 characters'),
 });
 
+type LoginState = {
+  errors?: Partial<Record<keyof z.infer<typeof loginSchema>, string[]>>;
+  message?: string;
+};
+
 // Login server action
-export async function login(prevState: any, formData: FormData) {
+export async function login(_prevState: LoginState | null, formData: FormData): Promise<LoginState> {
   // Extract and validate form data
   const rawFormData = {
     email: formData.get('email'),
@@ -80,7 +85,7 @@ export async function login(prevState: any, formData: FormData) {
     }
 
     // Success - redirect to admin dashboard
-  } catch (error) {
+  } catch {
     return {
       message: 'An unexpected error occurred',
     };
