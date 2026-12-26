@@ -5,17 +5,12 @@ import { Container } from '@/components/ui/Container';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { newProductSubmission } from '@/lib/products/uploads';
 import { ProductForm } from './forms';
+import { PRODUCT_REVIEW_STEPS } from './review-steps';
 
 export const metadata: Metadata = {
   title: 'Add a product',
   robots: { index: false },
 };
-
-const STEPS = [
-  'An organizer reviews your submission.',
-  'If approved, your product appears in the catalogue.',
-  'Visitors can follow your link to learn more.',
-];
 
 export default async function NewProductPage() {
   // Issue a fresh, expiring token for each form rather than caching it with the page.
@@ -48,7 +43,7 @@ export default async function NewProductPage() {
                 What happens next
               </h2>
               <ol className="mt-6 space-y-5">
-                {STEPS.map((step, i) => (
+                {PRODUCT_REVIEW_STEPS.map((step, i) => (
                   <li key={step} className="flex gap-4">
                     <span
                       aria-hidden

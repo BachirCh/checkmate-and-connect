@@ -68,6 +68,14 @@ export default function Footer() {
         <div className="mt-14 flex flex-col-reverse gap-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-micro text-faint">
             © {new Date().getFullYear()} {site.name} · Casablanca
+            {' · '}
+            <Link
+              href="/admin"
+              prefetch={false}
+              className="text-secondary transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lime"
+            >
+              Admin
+            </Link>
           </p>
           <div className="flex gap-5">
             <SocialIcon

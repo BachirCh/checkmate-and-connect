@@ -10,7 +10,7 @@ export async function reviewProduct(id: string, decision: ReviewDecision) {
 
   try {
     if (!(await reviewPendingProduct(id, decision))) return { error: 'This product is no longer pending.' };
-    revalidatePath('/admin/products');
+    revalidatePath('/admin', 'layout');
     if (decision === 'approved') revalidatePath('/products');
     return {};
   } catch (error) {

@@ -42,16 +42,23 @@ const listingProjection = `{
 }`;
 
 // Include listings from before the private queue, without including drafts.
-const reviewQuery = `*[
+const reviewSelection = `*[
   (_type == "productSubmission" && _id in path("${submissionPrefix}*") && status == $status && $status != "approved") ||
   (_type == "product" && _id in path("*") && coalesce(status, "approved") == $status)
-] | order(_createdAt desc) {
+]`;
+const reviewOptions = { perspective: 'raw', cache: 'no-store' } as const;
+
+const reviewQuery = `${reviewSelection} | order(_createdAt desc) {
   _id, _createdAt,
   "listing": select(_type == "productSubmission" => listing${listingProjection}, @${listingProjection})
 }`;
 
 export function getProductsForReview(status: ReviewStatus) {
-  return writeClient.fetch<ReviewItem[]>(reviewQuery, { status }, { perspective: 'raw', cache: 'no-store' });
+  return writeClient.fetch<ReviewItem[]>(reviewQuery, { status }, reviewOptions);
+}
+
+export function countPendingProducts() {
+  return writeClient.fetch<number>(`count(${reviewSelection})`, { status: 'pending' }, reviewOptions);
 }
 
 export async function reviewPendingProduct(id: string, decision: ReviewDecision) {

@@ -1,19 +1,14 @@
+import Link from 'next/link';
+import { getPendingReviewCounts } from '@/lib/admin/pending';
 import { verifySession } from '@/lib/auth/dal';
 import { client } from '@/lib/sanity/client';
-import Link from 'next/link';
 
 export default async function AdminDashboard() {
   const session = await verifySession();
 
-  const [memberStats, contentStats, pendingMembers] = await Promise.all([
-    Promise.all([
-      client.fetch<number>(`count(*[_type == "member" && status == "pending"])`),
-      client.fetch<number>(`count(*[_type == "member" && status == "approved"])`),
-      client.fetch<number>(
-        `count(*[_type == "member" && dateTime(approvedAt) > dateTime(now()) - $weekInSeconds])`,
-        { weekInSeconds: 7 * 24 * 60 * 60 },
-      ),
-    ]),
+  const [pendingCounts, approvedMemberCount, contentStats, pendingMembers] = await Promise.all([
+    getPendingReviewCounts(),
+    client.fetch<number>(`count(*[_type == "member" && status == "approved"])`),
     Promise.all([
       client.fetch<number>(`count(*[_type == "logo"])`),
       client.fetch<number>(`count(*[_type == "pastEvent"])`),
@@ -25,14 +20,18 @@ export default async function AdminDashboard() {
     ),
   ]);
 
-  const [pendingCount, approvedCount, recentCount] = memberStats;
   const [logoCount, pastEventCount, testimonialCount, upcomingPostCount] = contentStats;
 
+  const reviewCards = [
+    { label: 'Pending Members', count: pendingCounts.members, description: 'Awaiting approval', href: '/admin/members?status=pending' },
+    { label: 'Total Members', count: approvedMemberCount, description: 'All approved members', href: '/admin/members?status=approved' },
+    { label: 'Pending Products', count: pendingCounts.products, description: 'Awaiting approval', href: '/admin/products?status=pending' },
+  ];
   const contentCards = [
-    { label: 'Partner logos', count: logoCount, icon: '🏷️' },
-    { label: 'Past event photos', count: pastEventCount, icon: '📸' },
-    { label: 'Testimonials', count: testimonialCount, icon: '💬' },
-    { label: 'Upcoming posts', count: upcomingPostCount, icon: '🗓️' },
+    { label: 'Partner logos', count: logoCount },
+    { label: 'Past event photos', count: pastEventCount },
+    { label: 'Testimonials', count: testimonialCount },
+    { label: 'Upcoming posts', count: upcomingPostCount },
   ];
 
   return (
@@ -43,38 +42,18 @@ export default async function AdminDashboard() {
         <p className="text-secondary">Welcome, {session.email}</p>
       </div>
 
-      {/* Member Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <Link href="/admin/members?status=pending">
-          <div className="bg-surface border border-line rounded-card p-6 hover:border-ink/30 transition-colors cursor-pointer">
-            <div className="flex items-center gap-3 mb-3">
-              <span className="text-2xl">⏳</span>
-              <h2 className="text-sm font-medium text-secondary">Pending Members</h2>
-            </div>
-            <p className="font-display text-stat font-bold tabular-nums">{pendingCount}</p>
-            <p className="text-xs text-muted mt-2">Awaiting approval</p>
-          </div>
-        </Link>
-
-        <Link href="/admin/members?status=approved">
-          <div className="bg-surface border border-line rounded-card p-6 hover:border-ink/30 transition-colors cursor-pointer">
-            <div className="flex items-center gap-3 mb-3">
-              <span className="text-2xl">👥</span>
-              <h2 className="text-sm font-medium text-secondary">Total Members</h2>
-            </div>
-            <p className="font-display text-stat font-bold tabular-nums">{approvedCount}</p>
-            <p className="text-xs text-muted mt-2">All approved members</p>
-          </div>
-        </Link>
-
-        <div className="bg-surface border border-line rounded-card p-6">
-          <div className="flex items-center gap-3 mb-3">
-            <span className="text-2xl">📈</span>
-            <h2 className="text-sm font-medium text-secondary">Recent Activity</h2>
-          </div>
-          <p className="font-display text-stat font-bold tabular-nums">{recentCount}</p>
-          <p className="text-xs text-muted mt-2">Last 7 days</p>
-        </div>
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {reviewCards.map(({ label, count, description, href }) => (
+          <Link
+            key={href}
+            href={href}
+            className="rounded-card border border-line bg-surface p-6 transition-colors hover:border-ink/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime"
+          >
+            <h2 className="mb-3 text-base font-semibold text-secondary">{label}</h2>
+            <p className="font-display text-3xl font-bold tabular-nums">{count}</p>
+            <p className="mt-2 text-sm text-muted">{description}</p>
+          </Link>
+        ))}
       </div>
 
       {/* Pending Members Preview */}
@@ -86,11 +65,11 @@ export default async function AdminDashboard() {
               href="/admin/members?status=pending"
               className="text-ui font-medium text-lime underline-offset-4 hover:underline"
             >
-              View all →
+              View all
             </Link>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-ui">
               <thead>
                 <tr className="border-b border-line">
                   <th className="text-left py-2 text-secondary font-medium">Name</th>
@@ -123,11 +102,8 @@ export default async function AdminDashboard() {
               key={card.label}
               className="bg-surface p-6 rounded-card border border-line"
             >
-              <div className="flex items-center gap-3 mb-3">
-                <span className="text-2xl">{card.icon}</span>
-                <p className="text-secondary text-sm">{card.label}</p>
-              </div>
-              <p className="font-display text-stat font-bold tabular-nums">{card.count}</p>
+              <p className="mb-3 text-base font-semibold text-secondary">{card.label}</p>
+              <p className="font-display text-3xl font-bold tabular-nums">{card.count}</p>
             </div>
           ))}
         </div>

@@ -30,8 +30,8 @@ export async function approveMember(memberId: string): Promise<ActionResult> {
       })
       .commit();
 
-    // Revalidate admin path (updates admin table immediately)
-    revalidatePath('/admin/members');
+    // Refresh the member table and sidebar count.
+    revalidatePath('/admin', 'layout');
 
     // Revalidate public path (approved member appears in directory immediately)
     revalidatePath('/members');
@@ -69,8 +69,8 @@ export async function rejectMember(
       })
       .commit();
 
-    // Only revalidate admin path (rejected members never appear publicly)
-    revalidatePath('/admin/members');
+    // Rejected members never appear publicly; refresh the admin table and sidebar.
+    revalidatePath('/admin', 'layout');
 
     return { success: true };
   } catch (error) {
@@ -94,8 +94,8 @@ export async function deleteMember(memberId: string): Promise<ActionResult> {
     // Permanently delete member document
     await writeClient.delete(memberId);
 
-    // Revalidate admin path (removes from admin table)
-    revalidatePath('/admin/members');
+    // Refresh the member table and sidebar count.
+    revalidatePath('/admin', 'layout');
 
     // Revalidate public path (removes from public directory if was approved)
     revalidatePath('/members');

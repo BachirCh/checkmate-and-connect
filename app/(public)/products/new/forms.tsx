@@ -1,7 +1,8 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useRef, useState, type FormEvent } from 'react';
-import { Button, ButtonLink } from '@/components/ui/Button';
+import { Button } from '@/components/ui/Button';
 import {
   MAX_PRODUCT_PHOTO_BYTES, MAX_PRODUCT_PHOTOS, PRODUCT_ALT_LIMIT, PRODUCT_DESCRIPTION_LIMIT,
   PRODUCT_PHOTO_TYPES, PRODUCT_TITLE_LIMIT, PRODUCT_WEBSITE_LIMIT,
@@ -15,6 +16,7 @@ function RequiredMark() {
 }
 
 export function ProductForm({ submission }: { submission: string }) {
+  const router = useRouter();
   const [files, setFiles] = useState<File[]>([]);
   const receipts = useRef(new Map<File, string>());
   const inFlight = useRef(false);
@@ -78,8 +80,12 @@ export function ProductForm({ submission }: { submission: string }) {
 
       setProgress('Submitting…');
       const result = await submitListing({ submission, title, sellerName, description, website, photos, _honey });
-      if (result.submitted) setSubmitted(true);
-      else setError(result.error ?? 'The product could not be submitted.');
+      if (result.submitted) {
+        router.replace('/products/new/confirmation');
+        setSubmitted(true);
+      } else {
+        setError(result.error ?? 'The product could not be submitted.');
+      }
     } catch {
       setError('The product could not be submitted. Please try again.');
     } finally {
@@ -89,13 +95,7 @@ export function ProductForm({ submission }: { submission: string }) {
     }
   }
 
-  if (submitted) return (
-    <div className="space-y-4">
-      <h2 role="status" className="font-display text-2xl font-bold">Thanks, your product is submitted.</h2>
-      <p>An organizer will review it, and it will appear in the catalogue once approved.</p>
-      <ButtonLink href="/products">View catalogue</ButtonLink>
-    </div>
-  );
+  if (submitted) return <p role="status">Product submitted. Opening confirmation…</p>;
 
   return (
     <form method="post" onSubmit={submit} className="space-y-5">
