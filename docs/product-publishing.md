@@ -6,7 +6,7 @@ New submissions are stored in Sanity as private `productSubmission` documents. I
 
 ## Setup and checks
 
-- Use a test Sanity dataset with a server-only `SANITY_WRITE_TOKEN` and a test Cloudinary account with `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`.
+- Use a test Sanity dataset with a server-only `SANITY_AUTH_TOKEN` that can write to it, and a test Cloudinary account with `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`. The production GitHub Actions secret `SANITY_AUTH_TOKEN` also needs permission to deploy Studio.
 - Set up [admin authentication](../lib/auth/README.md) with migration `002_admin_roles.sql`. Product submissions no longer use Supabase seller accounts or member-link migrations. Existing migration history and stored links are left intact.
 - Cloudflare uses the two rate-limit bindings in the Wrangler configs. Plain `next dev` uses local, process-wide limits instead.
 
