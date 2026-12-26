@@ -336,7 +336,8 @@ sanity documents query '*[_type == "blog"] | length' --dataset backup-test-$(dat
 **Restoration procedure:**
 
 ```bash
-# 1. Export CURRENT production state
+# 1. Verify SANITY_STUDIO_PROJECT_ID and SANITY_STUDIO_DATASET in .env.local
+#    target production, then export the current state.
 bash scripts/backup-sanity.sh
 
 # 2. Verify backup created successfully

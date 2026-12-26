@@ -7,7 +7,7 @@
 
 ## Executive Summary
 
-Checkmate & Connect should be built as a modern JAMstack community website using Next.js 16, Sanity CMS, and Supabase, deployed on Netlify. This approach prioritizes ease of maintenance for non-technical team members while remaining within generous free tiers. The architecture uses hybrid rendering (SSG for public content, SSR for admin dashboard) to deliver fast page loads and minimize hosting costs.
+Checkmate & Connect should be built as a modern JAMstack community website using Next.js 16, Sanity CMS, and Supabase, deployed on Cloudflare Workers. This approach prioritizes ease of maintenance for non-technical team members while remaining within generous free tiers. The architecture uses hybrid rendering (SSG for public content, SSR for admin dashboard) to deliver fast page loads and minimize hosting costs.
 
 The recommended approach focuses on two core jobs: explaining what the community is (landing page, blog) and showcasing members (directory, profiles). Start with an MVP of 7 essential features (landing page, member submission form, profiles, directory, admin interface, mobile responsiveness, basic SEO) that can ship in 2-3 weeks. Avoid scope creep by deliberately excluding complex online features like member messaging, forums, and custom event RSVP systems—leverage Meetup.com's existing infrastructure instead.
 
@@ -17,7 +17,7 @@ Key risks center on CMS complexity mismatch (non-technical users abandoning cont
 
 ### Recommended Stack
 
-Modern JAMstack architecture with generous free tiers across all services. Next.js 16 provides the full-stack framework with App Router and Server Components for optimal performance. Sanity offers the best balance of non-technical usability (Studio interface) and free tier (20 users, 100GB storage, 10K documents). Supabase handles both database and authentication with 50K MAU free tier. Netlify deployment allows commercial use on free tier (unlike Vercel) and includes built-in Forms feature plus Agent Runners for non-technical deployment.
+Modern JAMstack architecture with generous free tiers across all services. Next.js 16 provides the full-stack framework with App Router and Server Components for optimal performance. Sanity offers the best balance of non-technical usability (Studio interface) and free tier (20 users, 100GB storage, 10K documents). Supabase handles both database and authentication with 50K MAU free tier. Cloudflare Workers hosts the Next.js app through OpenNext and GitHub Actions.
 
 **Core technologies:**
 - **Next.js 16.1+**: Full-stack React framework with built-in optimization, zero-config deployment, perfect for mix of static/dynamic content
@@ -25,7 +25,7 @@ Modern JAMstack architecture with generous free tiers across all services. Next.
 - **Supabase**: Database + authentication in one service, 500MB database + 50K MAU free tier, Row-Level Security, admin dashboard for non-technical users
 - **Tailwind CSS v4**: Zero-runtime styling with 5x faster builds, utility-first approach maintainable by non-developers
 - **shadcn/ui**: Copy-paste components built on Radix primitives, full ownership, minimal bundle size
-- **Netlify**: Static hosting with commercial-friendly free tier, built-in Forms, Agent Runners for non-technical deploys
+- **Cloudflare Workers**: Next.js hosting via OpenNext
 
 **Critical version requirements:**
 - Next.js 16+ requires React 19.2+ for App Router features
@@ -108,14 +108,14 @@ Based on research, suggested phase structure prioritizes foundation (CMS + infra
 **Delivers:**
 - Next.js 16 project initialized with TypeScript and Tailwind v4
 - Sanity CMS configured with content schemas (Member, BlogPost)
-- Netlify hosting setup with CI/CD from git
+- Cloudflare Workers hosting with GitHub Actions
 - Supabase database and authentication configured
 - Image optimization pipeline configured
 - Privacy-first architecture (opt-in defaults, field-level controls)
 - Development best practices (staging environment, plugin governance)
 
 **Addresses:**
-- Stack: Next.js, Sanity, Supabase, Netlify, Tailwind, shadcn/ui setup
+- Stack: Next.js, Sanity, Supabase, Cloudflare Workers, Tailwind, shadcn/ui setup
 - Pitfall prevention: CMS complexity (test with non-tech users), image optimization (auto-compress on upload), plugin governance (establish rules), privacy architecture (built-in from start)
 
 **Avoids:**
@@ -313,13 +313,13 @@ Based on research, suggested phase structure prioritizes foundation (CMS + infra
 **Validation during planning:**
 - **Phase 1:** Test Sanity Studio with non-technical team member (critical validation before proceeding)
 - **Phase 3:** Determine if 200+ existing members require immediate search/filter (may need to accelerate Phase 7)
-- **Phase 5:** Confirm Netlify free tier bandwidth (100GB) sufficient for expected traffic
+- **Phase 5:** Confirm hosting and image delivery limits are sufficient for expected traffic
 
 ## Confidence Assessment
 
 | Area | Confidence | Notes |
 |------|------------|-------|
-| Stack | HIGH | All recommendations verified against official 2026 documentation. Next.js 16, Sanity, Supabase, Netlify, Tailwind v4 all have stable releases with extensive community usage. Free tier limits confirmed from official pricing pages. |
+| Stack | HIGH | All recommendations verified against official 2026 documentation. Next.js 16, Sanity, Supabase, and Tailwind v4 all have stable releases with extensive community usage. Free tier limits confirmed from official pricing pages. |
 | Features | HIGH | Based on current 2026 sources for community website best practices, meetup groups, member directories. Feature prioritization validated against established community platforms. Anti-features identified from scope creep literature. |
 | Architecture | HIGH | All patterns verified against official Next.js 2026 documentation and current CMS provider capabilities. Hybrid rendering (SSG/SSR), Server Actions, and webhook-driven builds are standard Next.js patterns with extensive documentation. |
 | Pitfalls | HIGH | Research draws from 2026 sources covering real-world community website failures, GDPR compliance, WordPress SEO mistakes, and mobile responsiveness issues. Pitfall-to-phase mapping ensures prevention rather than recovery. |
@@ -334,7 +334,7 @@ All four research areas have high-quality 2026 sources, official documentation, 
 
 - **Existing member data migration:** Research assumes starting fresh. If 200+ existing members have structured data elsewhere, need migration strategy. Validate: Do existing members have data to migrate? What format?
 
-- **Netlify bandwidth sufficiency:** Free tier provides 100GB/month bandwidth. With 200 members + photos + blog content, validate traffic patterns to confirm free tier sufficient or if upgrade needed.
+- **Hosting capacity:** With 200 members plus photos and blog content, validate Worker usage and image delivery costs.
 
 - **Sanity free tier headroom:** Free tier includes 20 users, 10K documents, 100GB storage. With 200+ members already, validate: How many admin users needed? Any content approaching limits?
 
@@ -346,7 +346,7 @@ All four research areas have high-quality 2026 sources, official documentation, 
 - **During Phase 1 (Foundation):** Validate Sanity limits, plan member data migration if needed
 - **During Phase 3 (Directory):** Confirm photo policy, test with real member data
 - **During Phase 6 (Blog):** Decide on Meetup widget integration strategy
-- **During Phase 5 (Launch):** Monitor Netlify bandwidth usage in first week to confirm free tier sufficient
+- **During Phase 5 (Launch):** Monitor hosting and image delivery usage in the first week
 
 All gaps are implementation details that don't affect core architecture or phase structure. Can be resolved during planning without additional research.
 
@@ -358,7 +358,7 @@ All gaps are implementation details that don't affect core architecture or phase
 - [Next.js by Vercel - The React Framework](https://nextjs.org/blog) — Next.js 16.1 release notes
 - [Sanity Pricing](https://www.sanity.io/pricing) — Official free tier specifications
 - [Tailwind CSS v4.0 Official](https://tailwindcss.com/blog/tailwindcss-v4) — v4 release announcement
-- [Vercel vs Netlify in 2026: Features, Pricing & Use Cases](https://www.clarifai.com/blog/vercel-vs-netlify)
+- [Cloudflare Workers: Next.js](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/)
 - [The Complete Guide to Authentication Tools for Next.js Applications (2025)](https://clerk.com/articles/authentication-tools-for-nextjs)
 - [Type-Safe Form Validation in Next.js 15: Zod, RHF, & Server Actions](https://www.abstractapi.com/guides/email-validation/type-safe-form-validation-in-next-js-15-with-zod-and-react-hook-form)
 

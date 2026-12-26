@@ -8,49 +8,62 @@ on:
 jobs:
   lighthouse:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-
-      - name: Wait for Netlify Preview Deploy
-        uses: jakepartusch/wait-for-netlify-action@v1.4
-        id: wait-for-deploy
         with:
-          site_name: checkmate-connect
-          max_timeout: 600
+          persist-credentials: false
+
+      # This audits the live Cloudflare site, not a build of the pull request.
+      - name: Resolve Cloudflare site URL
+        id: site
         env:
-          NETLIFY_TOKEN: ${{ secrets.NETLIFY_TOKEN }}
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          node <<'NODE'
+          const {appendFileSync} = require('node:fs');
+          const site = URL.canParse(process.env.SITE_URL) ? new URL(process.env.SITE_URL) : null;
+          if (!site || site.protocol !== 'https:' || site.href !== `${site.origin}/`) {
+            throw new Error('Set the SITE_URL GitHub variable to the Cloudflare HTTPS origin');
+          }
+          appendFileSync(process.env.GITHUB_OUTPUT, `url=${site.origin}\n`);
+          NODE
 
       - name: Run Lighthouse CI
+        id: audit
         uses: treosh/lighthouse-ci-action@v11
         with:
           urls: |
-            ${{ steps.wait-for-deploy.outputs.url }}
-            ${{ steps.wait-for-deploy.outputs.url }}/members
-            ${{ steps.wait-for-deploy.outputs.url }}/admin
+            ${{ steps.site.outputs.url }}
+            ${{ steps.site.outputs.url }}/members
+            ${{ steps.site.outputs.url }}/admin
           configPath: ./lighthouserc.json
           uploadArtifacts: true
           temporaryPublicStorage: true
 
       - name: Comment PR with results
         uses: actions/github-script@v7
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         with:
           script: |
-            const fs = require('fs');
-            const results = JSON.parse(fs.readFileSync('.lighthouseci/manifest.json', 'utf8'));
+            const fs = require('node:fs');
+            const path = require('node:path');
+            const results = JSON.parse(fs.readFileSync(path.join(process.env.RESULTS_PATH, 'manifest.json'), 'utf8'));
 
-            let comment = '## Lighthouse CI Results\\n\\n';
-            comment += `Preview URL: ${process.env.DEPLOY_URL}\\n\\n`;
-            comment += '| Page | Performance | Accessibility | Best Practices | SEO |\\n';
-            comment += '|------|-------------|---------------|----------------|-----|\\n';
+            let comment = '## Lighthouse CI Results\n\n';
+            comment += `Live Cloudflare site (not a PR preview): ${process.env.DEPLOY_URL}\n\n`;
+            comment += '| Page | Performance | Accessibility | Best Practices | SEO |\n';
+            comment += '|------|-------------|---------------|----------------|-----|\n';
 
             results.forEach(result => {
               const url = new URL(result.url);
               const page = url.pathname || '/';
               const scores = result.summary;
-              comment += `| ${page} | ${scores.performance} | ${scores.accessibility} | ${scores['best-practices']} | ${scores.seo} |\\n`;
+              comment += `| ${page} | ${scores.performance} | ${scores.accessibility} | ${scores['best-practices']} | ${scores.seo} |\n`;
             });
 
             github.rest.issues.createComment({
@@ -60,4 +73,5 @@ jobs:
               body: comment
             });
         env:
-          DEPLOY_URL: ${{ steps.wait-for-deploy.outputs.url }}
+          DEPLOY_URL: ${{ steps.site.outputs.url }}
+          RESULTS_PATH: ${{ steps.audit.outputs.resultsPath }}

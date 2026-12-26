@@ -38,8 +38,8 @@
 ├─────────────────────────────────────────────────────────────┤
 │                  HOSTING & DEPLOYMENT                        │
 │  ┌──────────┐  ┌──────────┐  ┌──────────┐                   │
-│  │  Vercel  │  │   CDN    │  │  Image   │                   │
-│  │/Netlify  │  │  Edge    │  │ Optimize │                   │
+│  │Cloudflare│  │   CDN    │  │  Image   │                   │
+│  │ Workers  │  │  Edge    │  │ Optimize │                   │
 │  └──────────┘  └──────────┘  └──────────┘                   │
 └─────────────────────────────────────────────────────────────┘
 ```
@@ -398,7 +398,7 @@ export async function submitMemberApplication(formData: FormData) {
 - External embeds (Meetup widget)
 - SEO meta tags
 - Error handling
-- Deploy to Vercel/Netlify
+- Deploy to Cloudflare Workers with OpenNext
 
 ## Scaling Considerations
 
@@ -455,7 +455,7 @@ export async function submitMemberApplication(formData: FormData) {
 
 **Why it's wrong:** Security breach waiting to happen, tokens get leaked on GitHub
 
-**Do this instead:** Use `.env.local` (gitignored), store production secrets in Vercel/Netlify dashboard
+**Do this instead:** Use `.env.local` (gitignored), use GitHub Actions secrets for production deployment
 
 ### Anti-Pattern 5: Building Custom Admin UI When CMS Has One
 
@@ -534,7 +534,7 @@ Based on constraints (non-technical admins, no developers for maintenance, free 
 1. Admin uploads images to CMS (Sanity Asset CDN or Payload uploads)
 2. CMS returns image URL
 3. Frontend uses `<Image src={cmsImageUrl} />` component
-4. Vercel/Netlify optimizes on first request, caches forever
+4. Delivery and caching depend on the image CDN and the hosting configuration
 5. Automatically serves WebP/AVIF to supporting browsers
 
 **Configuration:**

@@ -125,7 +125,7 @@ Each task was committed atomically:
 - Webhook enables instant updates (seconds vs minutes/hours)
 - Production deployment requires:
   1. Generate webhook secret
-  2. Add SANITY_WEBHOOK_SECRET to Netlify environment variables
+  2. Set `SANITY_WEBHOOK_SECRET` as a GitHub Actions secret; the deploy workflow passes it to Cloudflare Workers
   3. Create webhook in Sanity Manage pointing to production URL
   4. Test webhook delivery
 
@@ -151,12 +151,12 @@ None. Webhook implementation straightforward, user verification passed all check
 
 ## User Setup Required
 
-**Deferred to production deployment.** When deploying to Netlify:
+**Deferred to production deployment.** When deploying to Cloudflare Workers:
 
 1. Generate webhook secret: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
-2. Add SANITY_WEBHOOK_SECRET to Netlify environment variables
+2. Set `SANITY_WEBHOOK_SECRET` as a GitHub Actions secret
 3. Create webhook in Sanity Manage → Project → API → Webhooks
-   - URL: `https://[netlify-domain]/api/revalidate`
+   - URL: `<SITE_URL>/api/revalidate`
    - Method: POST
    - Secret: Generated secret from step 1
    - Filter: `_type == "blogPost"` (optional)
@@ -183,7 +183,7 @@ See plan Task 3 for complete instructions.
 Phase 7 is the final planned phase. Blog functionality complete and verified.
 
 **Production deployment checklist:**
-1. Deploy to Netlify (existing infrastructure from Phase 1)
+1. Deploy to Cloudflare Workers via the production workflow
 2. Configure Sanity webhook (Task 3 instructions)
 3. Verify instant blog post updates in production
 4. Monitor webhook delivery logs in Sanity dashboard

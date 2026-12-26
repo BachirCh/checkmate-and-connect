@@ -6,13 +6,13 @@
 
 ## Summary
 
-Phase 1 establishes the complete technical foundation for a modern, privacy-first web application using Next.js 16, Sanity CMS v3, Supabase, Netlify, and Tailwind CSS v4. This research covers the current state of these technologies as of February 2026, with emphasis on recent breaking changes in Next.js 16 (async params, middleware → proxy.ts, cache components) and Tailwind v4's CSS-first configuration approach.
+Phase 1 establishes the complete technical foundation for a modern, privacy-first web application using Next.js 16, Sanity CMS v3, Supabase, Cloudflare Workers, and Tailwind CSS v4. This research covers the current state of these technologies as of February 2026, with emphasis on recent breaking changes in Next.js 16 (async params, middleware → proxy.ts, cache components) and Tailwind v4's CSS-first configuration approach.
 
-The stack represents industry-standard choices for 2026, with Next.js 16 bringing Turbopack stability (2-5x faster builds), React 19.2, and a fundamental shift to opt-in caching via Cache Components. Tailwind v4 simplifies setup dramatically with CSS-first configuration. Sanity v3 provides embedded Studio capabilities with real-time collaboration. Supabase offers PostgreSQL with Row Level Security for privacy-first architecture. Netlify supports Next.js 16 with zero-configuration deployment via OpenNext adapter.
+The stack represents industry-standard choices for 2026, with Next.js 16 bringing Turbopack stability (2-5x faster builds), React 19.2, and a fundamental shift to opt-in caching via Cache Components. Tailwind v4 simplifies setup dramatically with CSS-first configuration. Sanity v3 provides embedded Studio capabilities with real-time collaboration. Supabase offers PostgreSQL with Row Level Security for privacy-first architecture. The app deploys to Cloudflare Workers via OpenNext.
 
 Critical pitfalls identified: Next.js App Router server components confusion (components are Server Components by default), fetch caching surprises (all fetch requests cache by default), async params breaking changes (must await params/searchParams), Sanity image optimization misconceptions (upload high-res originals, let CDN optimize), and privacy architecture implementation gaps (opt-in defaults require deliberate configuration, not just compliance theater).
 
-**Primary recommendation:** Use Next.js 16 with Turbopack (now default), embrace opt-in caching via "use cache" directive, configure Tailwind v4 with CSS-first approach, embed Sanity Studio in Next.js app for unified deployment, implement Row Level Security policies from day one, and configure comprehensive staging environment with branch-based deployments on Netlify.
+**Primary recommendation:** Use Next.js 16 with Turbopack (now default), embrace opt-in caching via "use cache" directive, configure Tailwind v4 with CSS-first approach, embed Sanity Studio in Next.js app for unified deployment, implement Row Level Security policies from day one, and test staging builds with the Cloudflare configuration.
 
 ## Standard Stack
 
@@ -26,7 +26,7 @@ Critical pitfalls identified: Next.js App Router server components confusion (co
 | Tailwind CSS | v4 | Styling framework | CSS-first config simplifies setup; AVIF support; auto-scans project (no config file needed) |
 | Sanity CMS | v3+ | Headless CMS | Real-time collaboration, embedded Studio, image CDN with on-the-fly optimization, Portable Text |
 | Supabase | Latest | PostgreSQL database + auth | Row Level Security for privacy-first architecture; @supabase/ssr for Server Components |
-| Netlify | N/A (platform) | Hosting + CI/CD | Zero-config Next.js 16 support via OpenNext adapter; automatic deploys from Git |
+| Cloudflare Workers | N/A (platform) | Hosting | OpenNext build and deploy from GitHub Actions |
 
 ### Supporting
 
@@ -46,7 +46,7 @@ Critical pitfalls identified: Next.js App Router server components confusion (co
 |------------|-----------|----------|
 | Sanity CMS | Contentful, Strapi, Payload CMS | Sanity offers better DX with embedded Studio, real-time collab, and superior image CDN |
 | Supabase | Firebase, PlanetScale, Neon | Supabase provides PostgreSQL + RLS for privacy; Firebase lacks RLS; PlanetScale lacks auth |
-| Netlify | Vercel, Railway, Fly.io | Vercel is primary Next.js platform but costlier; Netlify offers comparable features with better free tier |
+| Cloudflare Workers | Vercel, Railway, Fly.io | Deploying to Workers requires the OpenNext adapter and Wrangler configuration |
 | Tailwind CSS | CSS Modules, Styled Components | Tailwind v4 simplifies setup dramatically; utility-first is ecosystem standard for 2026 |
 
 **Installation:**
@@ -361,7 +361,7 @@ CREATE INDEX idx_members_user_id ON members(user_id);
 
 **What:** Use `.env.local` for secrets; `NEXT_PUBLIC_` prefix for client-exposed variables.
 
-**When to use:** All configuration. Never commit `.env.local`. Use Netlify environment variables for production.
+**When to use:** All configuration. Never commit `.env.local`. Use GitHub Actions variables and secrets for production.
 
 **Example:**
 
@@ -390,45 +390,9 @@ NEXT_PUBLIC_RECAPTCHA_SITE_KEY=your_site_key
 RECAPTCHA_SECRET_KEY=your_secret_key
 ```
 
-### Pattern 8: Netlify Branch Deploys
+### Pattern 8: Cloudflare Deployments
 
-**What:** Configure branch-based deployments for staging and production environments.
-
-**When to use:** Set up from day one for proper CI/CD workflow.
-
-**Example:**
-
-```toml
-# netlify.toml
-[build]
-  command = "npm run build"
-  publish = ".next"
-
-[build.environment]
-  NODE_VERSION = "20"
-  NEXT_USE_NETLIFY_EDGE = "true"
-
-# Production context (main branch)
-[context.production.environment]
-  NEXT_PUBLIC_SANITY_DATASET = "production"
-  NODE_ENV = "production"
-
-# Staging context (staging branch)
-[context.staging.environment]
-  NEXT_PUBLIC_SANITY_DATASET = "staging"
-  NODE_ENV = "production"
-
-# Preview context (pull requests)
-[context.deploy-preview.environment]
-  NEXT_PUBLIC_SANITY_DATASET = "development"
-
-[[headers]]
-  for = "/*"
-  [headers.values]
-    X-Frame-Options = "DENY"
-    X-Content-Type-Options = "nosniff"
-    Referrer-Policy = "strict-origin-when-cross-origin"
-```
+Production deploys from `main` through `.github/workflows/deploy-production.yml` using `wrangler.jsonc`. See `wrangler.staging.jsonc` for the variant without custom domain routes.
 
 ### Anti-Patterns to Avoid
 
@@ -440,7 +404,7 @@ RECAPTCHA_SECRET_KEY=your_secret_key
 - **Using user_metadata in RLS policies**: user_metadata can be modified by users; use auth.uid() or auth.jwt() claims only
 - **Forgetting to index RLS policy columns**: Missing indexes are the top RLS performance killer
 - **Hardcoding configuration**: Use environment variables for all API keys and configuration
-- **Skipping staging environment**: Set up staging branch and Netlify context from day one
+- **Skipping staging environment**: Validate staging before changing production deployment settings
 
 ## Don't Hand-Roll
 
@@ -450,10 +414,10 @@ RECAPTCHA_SECRET_KEY=your_secret_key
 | Authentication | Custom JWT system | Supabase Auth | Session management, OAuth providers, email verification, password reset, magic links, RLS integration |
 | Database access control | Application-layer permission checks | Supabase Row Level Security | Database-enforced security, works with any client, prevents bypass via direct DB access |
 | Form spam protection | Custom bot detection | reCAPTCHA v3 + honeypot + rate limiting | ML-based risk scoring, invisible to users, honeypot catches simple bots, rate limiting handles volume attacks |
-| Environment configuration | Manual env file management | Next.js built-in + Netlify contexts | Type-safe access, build-time inlining for NEXT_PUBLIC_, branch-based configs, automatic Netlify injection |
+| Environment configuration | Committed env files | Local env files + GitHub Actions config | Keep secrets out of Git and distinguish build config from Worker secrets |
 | Static site generation | Custom build scripts | Next.js generateStaticParams | Automatic parallel builds, incremental generation, type-safe params, integrates with ISR |
 | Content versioning | Custom draft system | Sanity drafts + perspectives | Built-in draft/published workflows, real-time preview, content scheduling, revision history |
-| CI/CD pipeline | Jenkins, CircleCI | Netlify Git-connected deploys | Zero config, automatic builds on push, preview deploys for PRs, branch contexts, instant rollbacks |
+| CI/CD pipeline | Jenkins, CircleCI | GitHub Actions with OpenNext and Wrangler | Production deploys on push to main |
 
 **Key insight:** Modern web development in 2026 is about composing best-in-class services rather than building infrastructure. Every item above represents months of edge-case handling, security patches, and performance optimization. Use proven solutions; focus effort on business logic.
 
@@ -560,7 +524,7 @@ RECAPTCHA_SECRET_KEY=your_secret_key
 - Only use NEXT_PUBLIC_ for truly public values (Supabase anon key, Sanity project ID)
 - Use server-side only environment variables for secrets
 - Audit next.config.ts to ensure no accidental exposure
-- Use Netlify environment variables UI for production secrets
+- Use GitHub Actions secrets for the production deploy workflow
 
 **Warning signs:**
 - Service role key in client bundle (search built .next directory)
@@ -797,7 +761,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'C&C Community',
     description: 'A vibrant community for members to connect and share.',
-    url: 'https://cc-community.netlify.app',
+    url: 'https://example.com',
     siteName: 'C&C Community',
     locale: 'en_US',
     type: 'website',
@@ -842,7 +806,7 @@ export default function robots(): MetadataRoute.Robots {
       allow: '/',
       disallow: ['/studio/', '/api/'],
     },
-    sitemap: 'https://cc-community.netlify.app/sitemap.xml',
+    sitemap: 'https://example.com/sitemap.xml',
   };
 }
 ```
@@ -856,7 +820,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const posts = await client.fetch(`*[_type == "blogPost"]{ slug, _updatedAt }`);
 
   const blogPosts = posts.map((post) => ({
-    url: `https://cc-community.netlify.app/blog/${post.slug.current}`,
+    url: `https://example.com/blog/${post.slug.current}`,
     lastModified: post._updatedAt,
     changeFrequency: 'weekly' as const,
     priority: 0.8,
@@ -864,13 +828,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     {
-      url: 'https://cc-community.netlify.app',
+      url: 'https://example.com',
       lastModified: new Date(),
       changeFrequency: 'daily',
       priority: 1,
     },
     {
-      url: 'https://cc-community.netlify.app/blog',
+      url: 'https://example.com/blog',
       lastModified: new Date(),
       changeFrequency: 'daily',
       priority: 0.9,
@@ -943,7 +907,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 - [Tailwind CSS Next.js Guide](https://tailwindcss.com/docs/guides/nextjs) - Official v4 setup instructions
 - [Supabase Next.js Auth Docs](https://supabase.com/docs/guides/auth/auth-helpers/nextjs) - @supabase/ssr setup
 - [Sanity next-sanity Plugin](https://www.sanity.io/plugins/next-sanity) - Official integration toolkit
-- [Netlify Next.js Docs](https://docs.netlify.com/build/frameworks/framework-setup-guides/nextjs/overview/) - Official deployment guide
+- [Cloudflare Workers: Next.js](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/) - Current deployment guide
 
 ### Secondary (MEDIUM confidence)
 
@@ -975,6 +939,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
 **Research notes:**
 
-This phase research covered 9 distinct technology domains (Next.js, Tailwind, Sanity, Supabase, Netlify, image optimization, privacy architecture, spam protection, SEO). High confidence in Next.js 16 recommendations due to recent release with comprehensive documentation. Tailwind v4 is very recent (Jan 2025) but setup is simplified. Supabase RLS patterns are well-established. Primary uncertainty is around Cache Components (new in Next.js 16) and optimal rate limiting approach—both have clear fallback strategies.
+This phase research covered 9 distinct technology domains (Next.js, Tailwind, Sanity, Supabase, hosting, image optimization, privacy architecture, spam protection, SEO). High confidence in Next.js 16 recommendations due to recent release with comprehensive documentation. Tailwind v4 is very recent (Jan 2025) but setup is simplified. Supabase RLS patterns are well-established. Primary uncertainty is around Cache Components (new in Next.js 16) and optimal rate limiting approach—both have clear fallback strategies.
 
 Critical finding: Next.js 16 breaking changes (async params, proxy.ts, cache components) require deliberate migration effort. Plan accordingly.

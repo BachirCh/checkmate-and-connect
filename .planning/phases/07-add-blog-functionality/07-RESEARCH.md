@@ -435,7 +435,7 @@ export default async function BlogPostPage({ params }: Props) {
 **When to use:** Production deployment to ensure content updates appear immediately
 **Example:**
 ```typescript
-// Source: Sanity webhook docs + Netlify ISR support
+// Source: Sanity webhook and Next.js revalidation docs
 // app/api/revalidate/route.ts
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
@@ -752,7 +752,7 @@ revalidatePath(`/blog/${slug}`);      // Individual post page
 - [Sanity Webhooks and On-demand Revalidation in Next.js](https://victoreke.com/blog/sanity-webhooks-and-on-demand-revalidation-in-nextjs) - Implementation guide
 - [How to Create Secure Sanity CMS Webhooks with Next.js App Router](https://www.buildwithmatija.com/blog/secure-sanity-webhooks-nextjs-app-router) - Security patterns
 - [Image Optimization with Next.js and Sanity.io](https://medium.com/@drazen.bebic/image-optimization-with-next-js-and-sanity-io-6956b9ceae4f) - Best practices (Jan 2026)
-- [Netlify Next.js ISR Support](https://docs.netlify.com/build/frameworks/framework-setup-guides/nextjs/overview/) - On-demand revalidation confirmed
+- [Cloudflare Workers: Next.js](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/) - Current hosting adapter; see `open-next.config.ts` for cache behavior
 
 ### Tertiary (LOW confidence)
 - WebSearch results for pagination SEO - various blog articles, needs validation with Google Search Central docs

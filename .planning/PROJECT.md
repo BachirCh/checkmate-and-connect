@@ -80,7 +80,7 @@ Easy to share and explain. When someone asks "what's Checkmate & Connect?", send
 
 ## Constraints
 
-- **Budget**: Keep costs low/free - prefer free hosting solutions (Vercel, Netlify, etc.)
+- **Budget**: Keep costs low/free - prefer low-cost hosting (currently Cloudflare Workers)
 - **Maintenance**: Easy for non-technical team to manage - no dedicated developers on the team
 - **Timeline**: Fast to ship - want to launch quickly, not months of development
 - **Team**: 2-3 admin users who will manage content

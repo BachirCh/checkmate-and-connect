@@ -14,6 +14,7 @@ import { createClient } from '@sanity/client';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { apiVersion } from '../lib/sanity/api-version.mjs';
 
 /**
  * Upload manifest written by the Cloudinary upload step. Reading versions from
@@ -31,9 +32,9 @@ function fromManifest(publicId) {
 }
 
 const client = createClient({
-  projectId: process.env.SANITY_PROJECT_ID,
-  dataset: process.env.SANITY_DATASET,
-  apiVersion: process.env.SANITY_API_VERSION || '2024-01-01',
+  projectId: process.env.SANITY_STUDIO_PROJECT_ID,
+  dataset: process.env.SANITY_STUDIO_DATASET,
+  apiVersion,
   token: process.env.SANITY_AUTH_TOKEN,
   useCdn: false,
 });

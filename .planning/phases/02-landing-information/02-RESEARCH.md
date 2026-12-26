@@ -584,7 +584,7 @@ export const landingPageQuery = `*[_type == "landingPage"][0]{
 2. **Structured Data for Recurring Events**
    - What we know: Google's Event schema prefers individual Event markup per occurrence, not EventSeries for recurring events.
    - What's unclear: Whether to generate all future event occurrences at build time or only next 4-8 weeks.
-   - Recommendation: Generate structured data for next 4 events (1 month). Rebuild site weekly to keep events current. Use Netlify build hooks + scheduled functions.
+   - Recommendation: Generate structured data for next 4 events (1 month). Rebuild site weekly to keep events current. Use a scheduled deployment workflow if a rebuild is needed.
 
 3. **Sanity Content Modeling for Landing Page**
    - What we know: Sanity supports flexible content modeling with reusable blocks.
@@ -608,7 +608,7 @@ export const landingPageQuery = `*[_type == "landingPage"][0]{
 
 ### Secondary (MEDIUM confidence)
 - [Core Web Vitals 2026: Technical SEO Guide](https://almcorp.com/blog/core-web-vitals-2026-technical-seo-guide/) - Recent best practices article
-- [Netlify Next.js Framework Guide](https://docs.netlify.com/build/frameworks/framework-setup-guides/nextjs/overview/) - Official Netlify documentation
+- [Cloudflare Workers: Next.js](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/) - Current deployment adapter
 - [Sanity CMS Guide 2026](https://www.webstacks.com/blog/sanity-cms-developer-first-platform-b2b-websites) - Comprehensive platform overview
 - [React Server Components Practical Guide 2026](https://inhaq.com/blog/react-server-components-practical-guide-2026.html) - Community best practices
 - [Next.js 16 App Router Pitfalls](https://imidef.com/en/2026-02-11-app-router-pitfalls) - Recent pitfalls article (Feb 2026)

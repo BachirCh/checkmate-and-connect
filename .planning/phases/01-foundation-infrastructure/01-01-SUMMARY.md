@@ -58,7 +58,7 @@ decisions:
     impact: "Image optimization ready for Sanity assets"
   - decision: "Created staging branch alongside main"
     rationale: "Establishes deployment strategy (main=production, staging=preview)"
-    impact: "Ready for Netlify branch-based deployments"
+    impact: "Ready for branch-based testing"
 metrics:
   duration_minutes: 6
   tasks_completed: 2
@@ -95,7 +95,7 @@ Next.js 16 application initialized with TypeScript, Tailwind CSS v4, and complet
    - Create root layout with proper metadata
    - Add placeholder home page with Tailwind styling
    - Document all required env vars in .env.local.example
-   - Set Node 20 in .nvmrc for Netlify compatibility
+   - Set Node 20 in .nvmrc for the original build environment
 
 2. **145dab2** - `chore(01-01): create project directory structure and staging branch`
    - Add placeholder Sanity client files (lib/sanity/)

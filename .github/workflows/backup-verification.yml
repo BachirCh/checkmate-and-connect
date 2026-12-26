@@ -23,30 +23,26 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: '24'
+          cache: npm
 
-      - name: Install Supabase CLI
-        run: npm install -g supabase
-
-      - name: Install Sanity CLI
-        run: npm install -g @sanity/cli
-
-      - name: Authenticate Sanity
-        run: |
-          # SANITY_TOKEN should be set in GitHub Secrets with Viewer role
-          # Create token at: https://sanity.io/manage → API → Tokens
-          echo "Sanity CLI will use SANITY_AUTH_TOKEN environment variable"
-        env:
-          SANITY_AUTH_TOKEN: ${{ secrets.SANITY_TOKEN }}
+      - name: Install project CLIs
+        run: npm ci
 
       - name: Create backups directory
         run: mkdir -p backups/{supabase,sanity}
 
       - name: Run backup verification script
-        run: bash scripts/verify-backups.sh
+        run: |
+          : "${SANITY_STUDIO_PROJECT_ID:?Set the SANITY_PROJECT_ID GitHub variable}"
+          : "${SANITY_STUDIO_DATASET:?Set the SANITY_DATASET GitHub variable}"
+          : "${SANITY_AUTH_TOKEN:?Set the read-only SANITY_TOKEN GitHub secret}"
+          PATH="$PWD/node_modules/.bin:$PATH" bash scripts/verify-backups.sh
         env:
           SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          SANITY_STUDIO_PROJECT_ID: ${{ vars.SANITY_PROJECT_ID }}
+          SANITY_STUDIO_DATASET: ${{ vars.SANITY_DATASET }}
           SANITY_AUTH_TOKEN: ${{ secrets.SANITY_TOKEN }}
 
       - name: Upload backup artifacts

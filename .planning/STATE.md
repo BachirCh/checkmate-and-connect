@@ -56,7 +56,7 @@ Recent decisions affecting current work:
 - 01-01: Manual Next.js setup used due to project directory name 'C&C' containing npm-incompatible special characters
 - 01-01: Tailwind CSS v4 with CSS-first configuration (no tailwind.config.js needed)
 - 01-01: Sanity CDN image patterns pre-configured in next.config.ts for Plan 02
-- 01-01: Staging branch created for Netlify preview deployments
+- 01-01: Staging branch created for pre-production testing
 - 01-02: Sanity v3 with embedded Studio at /studio (not separate deployment)
 - 01-02: Member status field architecture - pending/approved/rejected with pending default enforces privacy opt-in
 - 01-02: Image hotspot enabled on all Sanity image fields for CDN focal point optimization
@@ -66,7 +66,7 @@ Recent decisions affecting current work:
 - 01-03: Privacy-first architecture - members default to 'pending', only approved publicly visible
 - 01-03: RLS enforced at database level for security (not application level)
 - 01-03: Middleware utility created early for Phase 4 admin auth integration
-- 01-04: Netlify deployment with staging/production branch contexts
+- 01-04: Initial hosting setup, since replaced by Cloudflare Workers
 - 01-04: Dynamic robots.txt blocks /studio/ and /api/ from crawlers
 - 01-04: Dynamic sitemap.xml gracefully handles missing Sanity configuration
 - 01-04: Three-layer spam protection: reCAPTCHA v3 + honeypot + rate limiting
@@ -150,7 +150,7 @@ None yet.
 
 - Phase 1: Must validate Sanity Studio usability with non-technical team member before proceeding to avoid CMS complexity mismatch
 - Phase 3: Determine if 200+ existing members require immediate search/filter functionality (may need to accelerate directory enhancements)
-- Phase 5: Confirm Netlify free tier bandwidth (100GB/month) sufficient for expected traffic with 200+ member photos
+- Phase 5: Confirm hosting and image delivery limits are sufficient for expected traffic with 200+ member photos
 
 ## Session Continuity
 

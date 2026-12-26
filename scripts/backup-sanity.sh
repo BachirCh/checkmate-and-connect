@@ -12,7 +12,7 @@
 # Usage:
 #   bash scripts/backup-sanity.sh
 #   or
-#   SANITY_DATASET=staging bash scripts/backup-sanity.sh
+#   SANITY_STUDIO_DATASET=staging bash scripts/backup-sanity.sh
 #
 # Note: Enterprise Sanity plans have managed daily backups with 365-day retention.
 #       This script is for Free/Growth plans or manual verification purposes.
@@ -27,7 +27,11 @@
 set -e
 
 # Configuration
-DATASET="${SANITY_DATASET:-production}"
+DATASET="${SANITY_STUDIO_DATASET:-}"
+if [ -z "$DATASET" ] && [ -f .env.local ]; then
+  DATASET=$(node --env-file=.env.local --print 'process.env.SANITY_STUDIO_DATASET ?? ""')
+fi
+: "${DATASET:?Set SANITY_STUDIO_DATASET in .env.local or in the environment}"
 BACKUP_DIR="${BACKUP_DIR:-./backups/sanity}"
 DATE=$(date +%Y-%m-%d-%H%M%S)
 FILENAME="$BACKUP_DIR/$DATASET-backup-$DATE.tar.gz"

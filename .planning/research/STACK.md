@@ -62,15 +62,7 @@
 
 | Technology | Version | Purpose | Why Recommended |
 |------------|---------|---------|-----------------|
-| **Netlify** | - | Static hosting | **Best for your needs**: Free tier allows commercial use (Vercel doesn't), includes forms feature for member submissions, built-in Split Testing, Agent Runners let non-technical users deploy changes. Automatic deployments from Git. **CONFIDENCE: HIGH** |
-
-**Why Netlify over Vercel:**
-- Vercel's free tier prohibits commercial/monetization (even if you're not monetizing now, limits future options)
-- Netlify's built-in Forms feature (perfect for member submissions)
-- Netlify Agent Runners = non-technical team can make changes without code
-- Both have excellent Next.js support, but Netlify's free tier is more permissive
-
-**Note**: If you heavily monetize later or need edge functions at scale, Vercel becomes competitive. For a community site, Netlify's advantages outweigh.
+| **Cloudflare Workers** | - | Next.js hosting | OpenNext packages the app for Workers; GitHub Actions builds and deploys to the custom domain. |
 
 ## Supporting Libraries
 
@@ -119,7 +111,7 @@ npm install next-cloudinary
 |------|---------|-------|
 | **ESLint** | Linting | Included with Next.js, enforces code standards |
 | **Prettier** | Code formatting | Add for consistent formatting across team |
-| **Git** | Version control | Essential for Netlify auto-deployment |
+| **Git** | Version control | Required for the GitHub Actions deploy workflow |
 | **Sanity Studio** | CMS admin interface | Hosted by Sanity, no local setup needed |
 | **Supabase Dashboard** | Database admin | Web-based, non-technical friendly |
 
@@ -131,7 +123,7 @@ npm install next-cloudinary
 | **CMS** | Sanity | Contentful, Strapi, Payload CMS | Contentful pricing escalates quickly. Strapi requires self-hosting. Payload CMS is newer with smaller community. Sanity hits sweet spot of free tier + hosted + mature. |
 | **Database** | Supabase | Vercel Postgres (Neon), PlanetScale, Firebase | Neon via Vercel has tight integration but Supabase auth is better. PlanetScale removed free tier in 2024. Firebase is Google lock-in with less SQL familiarity. |
 | **Auth** | Supabase Auth | Clerk, Auth0, NextAuth.js | Clerk is excellent but adds complexity (separate service). Auth0 has enterprise features you don't need and reduced free tier (7.5K MAU). NextAuth.js v5 is self-hosted with setup complexity. Supabase Auth is simplest for your scale. |
-| **Hosting** | Netlify | Vercel, Cloudflare Pages | Vercel prohibits commercial use on free tier. Cloudflare Pages is great but less beginner-friendly dashboard. Netlify balances features + ease-of-use. |
+| **Hosting** | Cloudflare Workers | Vercel, Cloudflare Pages | The existing Worker serves Next.js dynamic and static routes via OpenNext. |
 | **Styling** | Tailwind CSS v4 | Vanilla CSS, CSS Modules, Styled Components | Tailwind is most maintainable for non-developers (utility classes are self-documenting). Vanilla CSS lacks consistency. CSS-in-JS adds bundle size and complexity. |
 | **UI Components** | shadcn/ui | Material-UI, Chakra UI, Ant Design | shadcn gives you ownership (components in codebase). Others are npm dependencies you can't customize easily. shadcn's Tailwind-first approach matches your stack. |
 
@@ -153,7 +145,7 @@ npm install next-cloudinary
 ### If you prioritize absolutely zero cost:
 - Use **Sanity assets** instead of Cloudinary (100GB included)
 - Use **Supabase Auth** instead of Clerk (50K MAU vs 10K MAU)
-- Deploy to **Netlify** (commercial-friendly free tier)
+- Monitor usage against the Cloudflare Workers plan limits
 - Skip dark mode initially (saves next-themes dependency)
 
 ### If you need member authentication:
@@ -167,8 +159,7 @@ npm install next-cloudinary
 - Consider Sanity paid tier at scale ($15/month for 10M API requests)
 
 ### If non-technical team struggles with Git:
-- Use **Netlify Agent Runners** (content editors can deploy without code)
-- OR give admins Sanity Studio only (content changes don't require deployment)
+- Give editors access to Sanity Studio; publishing content does not require deploying code
 - Keep code deployments to when you add features (rare after launch)
 
 ## Version Compatibility Matrix
@@ -258,16 +249,16 @@ checkmate-connect/
 2. **Blog posts**: Sanity CMS → Next.js → ISR (Incremental Static Regeneration) → fast page loads
 3. **Member directory**: Supabase → Next.js Server Components → real-time data
 4. **Admin forms**: Client form (React Hook Form + Zod) → Server Action → Supabase/Sanity → revalidation
-5. **Member submissions**: Netlify Form → email notification → admin approves in dashboard
+5. **Member submissions**: Next.js form → server action → admin review
 
 ## Key Constraints Addressed
 
 | Constraint | Solution |
 |------------|----------|
-| **Low/free hosting** | Netlify (free tier, commercial-friendly), Sanity (20 users free), Supabase (50K MAU free), Cloudinary optional (use Sanity assets) |
-| **Easy for non-technical team** | Sanity Studio (visual CMS), Supabase Dashboard (manage users), Netlify (one-click deploy), shadcn/ui (copy-paste components) |
+| **Low/free hosting** | Cloudflare Workers, Sanity (20 users free), Supabase (50K MAU free), Cloudinary optional (use Sanity assets) |
+| **Easy for non-technical team** | Sanity Studio (visual CMS), Supabase Dashboard (manage users), GitHub Actions (automated deploy), shadcn/ui (copy-paste components) |
 | **Fast to ship** | Next.js (batteries-included), shadcn/ui (pre-built components), Sanity templates, Supabase quick setup. MVP in 2-3 weeks. |
-| **No developers on team** | Managed services (Netlify, Sanity, Supabase), visual interfaces, Git-based deployments, minimal custom code needed post-launch |
+| **No developers on team** | Managed services (Cloudflare Workers, Sanity, Supabase), visual interfaces, Git-based deployments, minimal custom code needed post-launch |
 
 ## Migration Path (If You Outgrow Free Tiers)
 
@@ -279,20 +270,9 @@ checkmate-connect/
 - Upgrade to Supabase Pro: $25/month for 8GB database, no MAU limit
 - Database can scale to paid Postgres providers (Neon, Railway)
 
-### When you need to monetize (Netlify free tier commercial use):
-- Netlify allows commercial use on free tier, so no issue
-- If you need advanced features: Netlify Pro $19/month
-
 ### When you hit traffic limits:
-- Netlify free tier: 100GB bandwidth
-- If exceeded: Netlify Pro $19/month (1TB bandwidth)
-- Or Vercel Pro $20/month (1TB bandwidth) if you prefer
-
-**Total cost to run at scale (1000+ active members, 500+ blog posts):**
-- Sanity Growth: $15/month
-- Supabase Pro: $25/month
-- Netlify Pro: $19/month (or stay on free tier)
-- **Total: ~$40-60/month** (affordable for a growing community)
+- Review Worker requests and CPU usage against the current Cloudflare plan.
+- Size image delivery separately from Worker requests.
 
 ## Sources
 
@@ -308,8 +288,7 @@ checkmate-connect/
 - [Sanity Pricing](https://www.sanity.io/pricing) - Official source
 
 ### Hosting
-- [Vercel vs Netlify in 2026: Features, Pricing & Use Cases](https://www.clarifai.com/blog/vercel-vs-netlify) - MEDIUM confidence
-- [Netlify vs Vercel vs Kuberns: Best Deployment Platform in 2026](https://kuberns.com/blogs/post/netlify-vs-vercel-vs-kuberns/)
+- [Cloudflare Workers: Next.js](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/) - Current deployment adapter
 
 ### Authentication & Database
 - [The Complete Guide to Authentication Tools for Next.js Applications (2025)](https://clerk.com/articles/authentication-tools-for-nextjs) - HIGH confidence

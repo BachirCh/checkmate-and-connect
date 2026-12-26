@@ -1,9 +1,10 @@
 import { createClient } from '@sanity/client';
+import { apiVersion } from './api-version.mjs';
 
 export const client = createClient({
-  projectId: process.env.SANITY_PROJECT_ID!,
-  dataset: process.env.SANITY_DATASET!,
-  apiVersion: process.env.SANITY_API_VERSION || '2024-01-01',
+  projectId: process.env.SANITY_STUDIO_PROJECT_ID!,
+  dataset: process.env.SANITY_STUDIO_DATASET!,
+  apiVersion,
   // Deliberately not the CDN. Pages are statically rendered and rebuilt by the
   // Sanity webhook (app/api/revalidate), so a fetch only happens at build or
   // revalidation time — there is no per-request cost to skipping the CDN, and

@@ -15,6 +15,9 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      SANITY_STUDIO_PROJECT_ID: ${{ vars.SANITY_PROJECT_ID }}
+      SANITY_STUDIO_DATASET: ${{ vars.SANITY_DATASET }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -59,17 +62,15 @@ jobs:
 
       - name: Build website for Cloudflare
         env:
-          SANITY_PROJECT_ID: ${{ vars.SANITY_PROJECT_ID }}
-          SANITY_DATASET: ${{ vars.SANITY_DATASET }}
-          SANITY_API_VERSION: ${{ vars.SANITY_API_VERSION || '2024-01-01' }}
           SANITY_STUDIO_URL: ${{ vars.SANITY_STUDIO_URL }}
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
           CLOUDINARY_CLOUD_NAME: ${{ vars.CLOUDINARY_CLOUD_NAME }}
           SITE_URL: ${{ vars.SITE_URL }}
         run: |
-          for key in SANITY_PROJECT_ID SANITY_DATASET \
-            SANITY_STUDIO_URL SUPABASE_URL \
+          : "${SANITY_STUDIO_PROJECT_ID:?Set the SANITY_PROJECT_ID GitHub variable}"
+          : "${SANITY_STUDIO_DATASET:?Set the SANITY_DATASET GitHub variable}"
+          for key in SANITY_STUDIO_URL SUPABASE_URL \
             SUPABASE_PUBLISHABLE_KEY CLOUDINARY_CLOUD_NAME \
             SITE_URL; do
             if [[ -z "${!key}" ]]; then
@@ -128,7 +129,5 @@ jobs:
         if: steps.studio.outputs.deploy == 'true'
         env:
           SANITY_AUTH_TOKEN: ${{ secrets.SANITY_AUTH_TOKEN }}
-          SANITY_STUDIO_PROJECT_ID: ${{ vars.SANITY_PROJECT_ID }}
-          SANITY_STUDIO_DATASET: ${{ vars.SANITY_DATASET }}
           SANITY_STUDIO_APP_ID: ${{ vars.SANITY_STUDIO_APP_ID }}
         run: npm run studio:deploy -- --yes --schema-required

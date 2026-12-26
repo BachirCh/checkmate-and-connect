@@ -6,9 +6,9 @@
 
 ## Summary
 
-Phase 6 focuses on pre-launch validation across seven critical areas: physical mobile device testing, SEO configuration verification, SSL/HTTPS validation, backup system implementation, spam protection testing, performance benchmarking (Core Web Vitals), and Google Search Console setup. The research reveals that most infrastructure is already in place from Phase 1 (Netlify SSL, robots.txt, sitemap, spam protection), requiring primarily verification and testing rather than new implementation.
+Phase 6 focuses on pre-launch validation across seven critical areas: physical mobile device testing, SEO configuration verification, SSL/HTTPS validation, backup system implementation, spam protection testing, performance benchmarking (Core Web Vitals), and Google Search Console setup. The research reveals that most infrastructure is already in place from Phase 1 (SSL, robots.txt, sitemap, spam protection), requiring primarily verification and testing rather than new implementation.
 
-The critical insight is that launch preparation is fundamentally about **validation and documentation** rather than building new features. The existing tech stack (Next.js 16, Netlify, Supabase, Sanity) provides built-in solutions for most requirements, but requires systematic testing to ensure production readiness.
+The critical insight is that launch preparation is fundamentally about **validation and documentation** rather than building new features. The existing tech stack (Next.js 16, Cloudflare Workers, Supabase, Sanity) provides built-in solutions for most requirements, but requires systematic testing to ensure production readiness.
 
 **Primary recommendation:** Adopt a layered testing strategy combining automated tools (Lighthouse CI, k6) for continuous validation with manual physical device testing for real-world verification. Implement backup verification procedures for both Supabase and Sanity data stores, and establish Google Search Console monitoring before launch.
 
@@ -355,7 +355,7 @@ echo "Old backups cleaned up (kept last 30 days)"
 | Backup scheduling | Cron jobs + custom scripts | Supabase built-in backups (Pro plan) + GitHub Actions | Supabase provides automatic daily backups with PITR. GitHub Actions provides free scheduling. Rolling your own misses edge cases like network failures, partial backups, and corruption detection. |
 | Mobile device emulation | Custom viewport testing | BrowserStack, LambdaTest, or Firebase Test Lab | Real devices have different GPUs, touch latency, font rendering, and browser engines that can't be emulated. CSS that works in DevTools may break on actual devices. |
 | SEO verification | Manual page checks | Google Search Console + automated noindex checkers | Search Console shows what Google actually sees (vs. what you think you're serving). Manual checks miss robots.txt conflicts, JavaScript-rendered noindex, and X-Robots-Tag headers. |
-| SSL certificate management | Manual cert renewal | Netlify automatic SSL (Let's Encrypt) | Let's Encrypt certs expire every 90 days. Manual renewal will fail eventually. Netlify handles issuance, renewal, and wildcard certs automatically. |
+| SSL certificate management | Manual cert renewal | Cloudflare-managed TLS for custom domains | Validate the deployed certificate and renewal configuration. |
 
 **Key insight:** Launch preparation involves complex validation across multiple systems (DNS, SSL, search engines, databases, CDN). Each system has edge cases that take years to discover. Use managed services and established tools that have already encountered and solved these problems.
 
@@ -407,7 +407,7 @@ echo "Old backups cleaned up (kept last 30 days)"
 - Subdomains exist that don't have HTTPS
 - Certificate is manually managed (not auto-renewed)
 
-**Source:** [Netlify HSTS Configuration Best Practices](https://travislord.xyz/articles/how-to-secure-your-netlify-site-with-hsts-configuration)
+**Source:** [MDN: Strict-Transport-Security](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security)
 
 ### Pitfall 4: Submitting Sitemap to Google Search Console Before Content is Ready
 
@@ -526,25 +526,9 @@ export function WebVitals() {
 
 **Source:** [Next.js useReportWebVitals Hook - Official Documentation](https://nextjs.org/docs/app/api-reference/functions/use-report-web-vitals)
 
-### Netlify Security Headers for Production
+### Production Security Headers
 
-```toml
-# netlify.toml
-[[headers]]
-  for = "/*"
-  [headers.values]
-    # Already configured in Phase 1:
-    X-Frame-Options = "DENY"
-    X-Content-Type-Options = "nosniff"
-    Referrer-Policy = "strict-origin-when-cross-origin"
-
-    # Add for Phase 6 (launch):
-    Strict-Transport-Security = "max-age=63072000; includeSubDomains; preload"
-    Permissions-Policy = "geolocation=(), microphone=(), camera=()"
-    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline' https://www.google.com https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://*.supabase.co https://*.sanity.io; frame-src https://www.google.com;"
-```
-
-**Source:** [Netlify HTTPS SSL Documentation](https://docs.netlify.com/manage/domains/secure-domains-with-https/https-ssl/)
+Verify headers on live responses from Cloudflare rather than assuming a static-assets rule also covers Next.js responses. Check HSTS, CSP, Permissions-Policy, X-Frame-Options, X-Content-Type-Options, and Referrer-Policy.
 
 ### Chrome DevTools 3G Network Throttling (Local Testing)
 
@@ -674,11 +658,11 @@ describe('Honeypot spam protection', () => {
 |--------------|------------------|--------------|--------|
 | First Input Delay (FID) | Interaction to Next Paint (INP) | 2024-2026 | INP measures full interaction latency, not just first input. More comprehensive responsiveness metric. |
 | Manual Lighthouse runs | Lighthouse CI in GitHub Actions | 2020+ | Automated regression detection, performance budgets enforced in PR reviews. |
-| Wildcard SSL certificates | Automatic Let's Encrypt (Netlify/Vercel) | 2018+ | Zero configuration, automatic renewal, no manual certificate management. |
+| Wildcard SSL certificates | Managed TLS from the hosting provider | 2018+ | Zero configuration, automatic renewal, no manual certificate management. |
 | BrowserStack emulators | Real device cloud testing | 2022+ | BrowserStack now provides actual physical devices, not just emulators, for more realistic testing. |
 | reCAPTCHA v2 (checkbox) | reCAPTCHA v3 (invisible scoring) | 2018+ | Frictionless for users but requires score threshold tuning and additional layers (honeypot, rate limiting). |
 | Manual database dumps | Supabase PITR (Point-in-Time Recovery) | 2023+ | 2-minute RPO, restore to any second within retention period, no scheduled backup gaps. |
-| Next.js middleware headers | Netlify edge headers | 2021+ | Headers applied at CDN edge (faster) instead of Next.js runtime. |
+| Next.js middleware headers | Hosting-specific response headers where appropriate | — | Verify behavior separately on static and dynamic responses. |
 
 **Deprecated/outdated:**
 
@@ -708,7 +692,7 @@ describe('Honeypot spam protection', () => {
 
 **What we know:**
 - HSTS with preload is nearly irreversible (6-12 weeks to remove from browsers)
-- Netlify provides automatic SSL with Let's Encrypt
+- Cloudflare manages certificates for configured custom domains
 - Recommended max-age is 2 years (63072000 seconds)
 
 **What's unclear:**
@@ -735,7 +719,7 @@ describe('Honeypot spam protection', () => {
 **What we know:**
 - Google's "Good" thresholds: LCP < 2.5s, INP < 200ms, CLS < 0.1
 - Next.js 16 with Turbopack provides better performance than webpack
-- Current stack: Next.js 16, Netlify CDN, Supabase (separate origin), Sanity (separate origin)
+- Current stack: Next.js 16 on Cloudflare Workers, Supabase (separate origin), Sanity (separate origin)
 
 **What's unclear:**
 - Baseline performance without optimization
@@ -763,7 +747,7 @@ describe('Honeypot spam protection', () => {
 
 - [Next.js Production Checklist - Official Documentation](https://nextjs.org/docs/app/guides/production-checklist)
 - [Next.js robots.txt Configuration - Official Documentation](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/robots)
-- [Netlify HTTPS SSL Configuration - Official Documentation](https://docs.netlify.com/manage/domains/secure-domains-with-https/https-ssl/)
+- [Cloudflare SSL/TLS documentation](https://developers.cloudflare.com/ssl/)
 - [Lighthouse Overview - Chrome Developers](https://developer.chrome.com/docs/lighthouse/overview/)
 - [Supabase Database Backups - Official Documentation](https://supabase.com/docs/guides/platform/backups)
 - [Sanity Backups - Official Documentation](https://www.sanity.io/docs/content-lake/backups)
@@ -779,7 +763,6 @@ describe('Honeypot spam protection', () => {
 - [Lighthouse CI GitHub Action - Official](https://github.com/marketplace/actions/lighthouse-ci-action)
 - [Chrome DevTools Device Mode - Chrome Developers](https://developer.chrome.com/docs/devtools/device-mode)
 - [Mobile Emulator vs Real Devices - BrowserStack](https://www.browserstack.com/guide/mobile-emulator-vs-real-devices)
-- [HSTS Configuration Best Practices - Travis Lord](https://travislord.xyz/articles/how-to-secure-your-netlify-site-with-hsts-configuration)
 - [Honeypot Anti-Spam Techniques - DataDome](https://datadome.co/guides/captcha/honeypot/)
 - [Load Testing Tools 2026 - PFLB](https://pflb.us/blog/best-load-testing-tools/)
 - [Next.js Production Build Checklist 2026 - WebDevUltra](https://www.webdevultra.com/articles/nextjs-production-checklist)
@@ -798,4 +781,4 @@ describe('Honeypot spam protection', () => {
 **Research date:** 2026-02-17
 **Valid until:** 2026-04-17 (60 days - stable domain with slow-moving standards)
 
-**Key finding:** Most infrastructure for Phase 6 already exists from Phase 1 (Netlify, SSL, robots.txt, sitemap, spam protection). Launch preparation is primarily **validation and testing** rather than new implementation. Focus should be on systematic verification (Lighthouse CI, device testing, backup restoration) and establishing monitoring (Google Search Console, Core Web Vitals).
+**Key finding:** Most infrastructure for Phase 6 already exists from Phase 1 (hosting, SSL, robots.txt, sitemap, spam protection). Launch preparation is primarily **validation and testing** rather than new implementation. Focus should be on systematic verification (Lighthouse CI, device testing, backup restoration) and establishing monitoring (Google Search Console, Core Web Vitals).

@@ -2,7 +2,7 @@
 
 ## Overview
 
-The roadmap delivers a community website in 6 phases, starting with technical foundation (Next.js, Sanity CMS, Supabase, Netlify), then building public-facing pages (landing, member submission form), adding admin authentication and member directory management, and concluding with pre-launch quality assurance. Every phase delivers a coherent, verifiable capability that enables the next.
+The roadmap delivers a community website in 6 phases, starting with technical foundation (Next.js, Sanity CMS, Supabase, Cloudflare Workers), then building public-facing pages (landing, member submission form), adding admin authentication and member directory management, and concluding with pre-launch quality assurance. Every phase delivers a coherent, verifiable capability that enables the next.
 
 ## Phases
 
@@ -29,7 +29,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   1. Developer can run Next.js app locally with TypeScript and Tailwind CSS v4
   2. Sanity CMS Studio is accessible with member and blog post schemas configured
   3. Supabase database connects successfully with authentication configured
-  4. Git repository deploys automatically to Netlify staging environment
+  4. GitHub Actions deploys the production site to Cloudflare Workers
   5. Images uploaded to CMS are automatically compressed and optimized
 **Plans:** 4 plans
 
@@ -37,7 +37,7 @@ Plans:
 - [x] 01-01-PLAN.md — Next.js 16 project init with TypeScript, Tailwind v4, and project structure
 - [x] 01-02-PLAN.md — Sanity CMS setup with member/blog schemas and image optimization
 - [x] 01-03-PLAN.md — Supabase database with RLS policies and privacy-first architecture
-- [x] 01-04-PLAN.md — Netlify deployment, SEO configuration, and spam protection utilities
+- [x] 01-04-PLAN.md — Deployment, SEO configuration, and spam protection utilities
 
 ### Phase 2: Landing & Information
 **Goal**: Visitor can understand what Checkmate & Connect is and find basic community information

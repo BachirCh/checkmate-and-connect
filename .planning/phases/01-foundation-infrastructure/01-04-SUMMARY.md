@@ -2,17 +2,16 @@
 phase: 01-foundation-infrastructure
 plan: 04
 subsystem: infrastructure
-tags: [netlify, deployment, seo, spam-protection, recaptcha, rate-limiting]
+tags: [deployment, seo, spam-protection, recaptcha, rate-limiting]
 dependency_graph:
   requires: [01-01, 01-02, 01-03]
-  provides: [netlify-config, robots-txt, sitemap, spam-protection-utilities, health-check]
+  provides: [robots-txt, sitemap, spam-protection-utilities, health-check]
   affects: [deployment, forms, seo]
 tech_stack:
   added: ["react-google-recaptcha-v3"]
   patterns: [dynamic-routes, in-memory-rate-limiting, honeypot, recaptcha-v3]
 key_files:
   created:
-    - netlify.toml
     - app/robots.ts
     - app/sitemap.ts
     - app/api/health/route.ts
@@ -21,7 +20,6 @@ key_files:
   modified:
     - package.json
 decisions:
-  - "Netlify deployment with staging/production branch contexts"
   - "Dynamic robots.txt blocks /studio/ and /api/ from crawlers"
   - "Dynamic sitemap.xml gracefully handles missing Sanity configuration"
   - "Three-layer spam protection: reCAPTCHA v3 + honeypot + rate limiting"
@@ -36,15 +34,15 @@ metrics:
   completed_at: "2026-02-14T18:01:00Z"
 ---
 
-# Phase 01 Plan 04: Netlify Deployment and Infrastructure Summary
+# Phase 01 Plan 04: Deployment and Infrastructure Summary
 
-**One-liner:** Netlify CI/CD configuration with security headers, SEO fundamentals (robots.txt, sitemap.xml), and three-layer spam protection (reCAPTCHA v3, honeypot, rate limiting) ready for form integration.
+**One-liner:** Initial deployment configuration, SEO fundamentals (robots.txt, sitemap.xml), and spam protection ready for form integration.
 
 ## Tasks Completed
 
 | Task | Name                                    | Commit  | Files                                                                      |
 | ---- | --------------------------------------- | ------- | -------------------------------------------------------------------------- |
-| 1    | Configure Netlify deployment and SEO    | fdc4886 | netlify.toml, robots.ts, sitemap.ts, api/health/route.ts                  |
+| 1    | Configure deployment and SEO            | fdc4886 | robots.ts, sitemap.ts, api/health/route.ts                               |
 | 2    | Create spam protection utilities        | 8e09789 | spam-protection.ts, RecaptchaProvider.tsx, package.json                    |
 | -    | Fix missing Supabase dependencies       | e183d53 | package.json, package-lock.json                                            |
 
@@ -70,14 +68,9 @@ metrics:
 
 ## What Was Built
 
-### Netlify Deployment Configuration
+### Deployment Configuration
 
-**netlify.toml:**
-- Build command: `npm run build`
-- Publish directory: `.next`
-- Node version: 20
-- Branch contexts: production and staging with identical environment variables
-- Security headers: X-Frame-Options (DENY), X-Content-Type-Options (nosniff), Referrer-Policy (strict-origin-when-cross-origin)
+The initial hosting configuration has been superseded. Current production hosting is defined in `wrangler.jsonc` and `.github/workflows/deploy-production.yml`.
 
 **Addresses:** FOUND-05 (Hosting with CI/CD), FOUND-09 (Development environment with staging)
 
@@ -165,19 +158,6 @@ metrics:
 
 **Impact:** Faster page loads on non-form pages. Smaller bundle for users who never submit forms.
 
-### 4. Security Headers in Netlify Config
-
-**Decision:** Configure security headers in netlify.toml instead of Next.js middleware.
-
-**Context:** Netlify can apply headers at CDN edge, before Next.js processes request.
-
-**Headers applied:**
-- X-Frame-Options: DENY (prevent clickjacking)
-- X-Content-Type-Options: nosniff (prevent MIME sniffing)
-- Referrer-Policy: strict-origin-when-cross-origin (privacy)
-
-**Impact:** Security headers applied at edge, better performance than middleware.
-
 ## Dependencies
 
 **Requires:**
@@ -186,14 +166,12 @@ metrics:
 - 01-03: Supabase dependencies (fixed in this plan)
 
 **Provides:**
-- Netlify deployment configuration
 - SEO fundamentals (robots.txt, sitemap.xml)
 - Spam protection utilities ready for form integration
 - Health check endpoint for deployment verification
 
 **Affects:**
 - Phase 3: Forms will integrate spam protection utilities
-- Phase 5: Netlify deployment will use this configuration
 - Phase 5: SEO sitemap will automatically include all blog posts
 
 ## Verification Results
@@ -202,7 +180,6 @@ metrics:
 - Health check endpoint: PASSED (returns 200 with JSON payload)
 - robots.txt: PASSED (blocks /studio/ and /api/)
 - sitemap.xml: PASSED (returns valid XML with static pages)
-- netlify.toml: PASSED (contains build command and security headers)
 - Spam protection exports: PASSED (verifyRecaptcha, checkHoneypot, rateLimit all exported)
 - RecaptchaProvider: PASSED (client component with proper 'use client' directive)
 
@@ -210,24 +187,7 @@ metrics:
 
 After plan completion, user must configure:
 
-### 1. Netlify Deployment
-
-**Service:** Netlify
-**Why:** Hosting with CI/CD for automatic deployments
-
-**Dashboard configuration:**
-1. Connect git repository to Netlify
-   - Location: Netlify Dashboard → Add new site → Import existing project → Select repo
-2. Set environment variables in Netlify
-   - Location: Netlify Dashboard → Site settings → Environment variables
-   - Required: All variables from .env.local.example (Sanity, Supabase, reCAPTCHA)
-3. Enable branch deploys for staging
-   - Location: Netlify Dashboard → Site settings → Build & deploy → Branches
-   - Add 'staging' branch for preview deployments
-
-**No environment variables to manually set** (all set in Netlify dashboard)
-
-### 2. Google reCAPTCHA
+### Google reCAPTCHA
 
 **Service:** Google reCAPTCHA v3
 **Why:** Spam protection for forms
@@ -242,12 +202,10 @@ After plan completion, user must configure:
 3. Add domain (or use localhost for testing)
 4. Copy site key to `NEXT_PUBLIC_RECAPTCHA_SITE_KEY`
 5. Copy secret key to `RECAPTCHA_SECRET_KEY`
-6. Add both to Netlify environment variables
 
 ## Self-Check: PASSED
 
 ### Files Created
-- FOUND: netlify.toml
 - FOUND: app/robots.ts
 - FOUND: app/sitemap.ts
 - FOUND: app/api/health/route.ts
@@ -258,7 +216,7 @@ After plan completion, user must configure:
 - FOUND: package.json
 
 ### Commits
-- FOUND: fdc4886 (Task 1: Netlify deployment and SEO)
+- FOUND: fdc4886 (Task 1: Deployment and SEO)
 - FOUND: 8e09789 (Task 2: Spam protection utilities)
 - FOUND: e183d53 (Fix: Missing Supabase dependencies)
 
@@ -268,8 +226,8 @@ Plan 01-04 completes Phase 1 (Foundation & Infrastructure). All foundational pie
 - ✅ Next.js project with TypeScript (01-01)
 - ✅ Sanity CMS with privacy-first schema (01-02)
 - ✅ Supabase database with RLS policies (01-03)
-- ✅ Netlify deployment, SEO, and spam protection (01-04)
+- ✅ Initial deployment, SEO, and spam protection (01-04)
 
 **Next:** Proceed to Phase 2 (Public Pages) to build homepage, member directory, and blog functionality.
 
-**Blockers:** User must configure external services (Netlify, Sanity, Supabase, reCAPTCHA) before deployment. Development can continue locally without these.
+**Blockers:** User must configure external services (hosting, Sanity, Supabase, reCAPTCHA) before deployment. Development can continue locally without these.

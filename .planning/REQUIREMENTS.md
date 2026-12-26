@@ -13,7 +13,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **FOUND-02**: Tailwind CSS v4 configured for styling
 - [ ] **FOUND-03**: Sanity CMS v3+ configured with hosted Studio
 - [ ] **FOUND-04**: Supabase database and authentication configured
-- [ ] **FOUND-05**: Netlify hosting with CI/CD from git repository
+- [ ] **FOUND-05**: Cloudflare Workers hosting with CI/CD from GitHub
 - [ ] **FOUND-06**: Image optimization pipeline configured (auto-compress uploads)
 - [ ] **FOUND-07**: Privacy-first architecture with opt-in defaults
 - [ ] **FOUND-08**: Spam protection configured (reCAPTCHA v3 + honeypot + rate limiting)

@@ -35,7 +35,7 @@ re_verification: false
 | 11 | Members table defaults status to 'pending' (privacy opt-in) | ✓ VERIFIED | SQL: `status TEXT NOT NULL DEFAULT 'pending'`, Sanity schema: `initialValue: 'pending'` |
 | 12 | Only approved members are publicly readable | ✓ VERIFIED | RLS policy: "Anyone can view approved members" USING (status = 'approved') |
 | 13 | SQL migration file documents the complete initial schema | ✓ VERIFIED | supabase/migrations/001_initial_schema.sql contains members table, contact_submissions, RLS policies, indexes, triggers |
-| 14 | netlify.toml configures build command, publish directory, and branch contexts | ✓ VERIFIED | netlify.toml has build command "npm run build", publish ".next", NODE_VERSION 20, staging/production contexts |
+| 14 | Initial hosting configuration | ✓ VERIFIED AT THE TIME | Superseded by `wrangler.jsonc` and `.github/workflows/deploy-production.yml` |
 | 15 | robots.txt disallows /studio/ and /api/ from crawlers | ✓ VERIFIED | app/robots.ts disallows ['/studio/', '/api/'] |
 | 16 | sitemap.xml is generated dynamically | ✓ VERIFIED | app/sitemap.ts exports async function returning MetadataRoute.Sitemap with static + dynamic blog posts |
 | 17 | Spam protection utilities are ready for form integration | ✓ VERIFIED | lib/spam-protection.ts exports verifyRecaptcha, checkHoneypot, rateLimit with complete implementations |
@@ -64,7 +64,7 @@ re_verification: false
 | lib/supabase/client.ts | Browser-side Supabase client | ✓ VERIFIED | Exports createClient using createBrowserClient |
 | lib/supabase/middleware.ts | Auth session refresh for proxy.ts | ✓ VERIFIED | Exports updateSession function for future proxy.ts integration |
 | supabase/migrations/001_initial_schema.sql | Initial database schema with RLS policies | ✓ VERIFIED | 98 lines, contains CREATE TABLE, ENABLE ROW LEVEL SECURITY, 5 CREATE POLICY statements, indexes, triggers |
-| netlify.toml | Netlify deployment configuration | ✓ VERIFIED | Contains build command, security headers (X-Frame-Options, X-Content-Type-Options, Referrer-Policy) |
+| Initial deployment configuration | Build and deployment settings | ✓ VERIFIED AT THE TIME | See the production workflow for current hosting configuration |
 | app/robots.ts | Dynamic robots.txt | ✓ VERIFIED | Exports default function returning MetadataRoute.Robots, disallows /studio/ and /api/ |
 | app/sitemap.ts | Dynamic sitemap.xml | ✓ VERIFIED | Exports async function with graceful Sanity error handling, dynamic import pattern |
 | lib/spam-protection.ts | reCAPTCHA verification + honeypot + rate limiting utilities | ✓ VERIFIED | 121 lines, exports verifyRecaptcha (calls Google API), checkHoneypot, rateLimit (in-memory Map) |
@@ -83,7 +83,7 @@ re_verification: false
 | app/studio/[[...index]]/page.tsx | sanity.config.ts | NextStudio config prop | ✓ WIRED | Studio page imports config from '@/sanity.config' and passes to NextStudio |
 | lib/supabase/server.ts | next/headers cookies | cookie store for SSR auth | ✓ WIRED | server.ts imports cookies from 'next/headers' and uses await cookies() pattern |
 | supabase/migrations/001_initial_schema.sql | RLS policies | CREATE POLICY statements | ✓ WIRED | SQL file contains 5 CREATE POLICY statements enforcing privacy-first access |
-| netlify.toml | package.json | build command | ✓ WIRED | netlify.toml references "npm run build" which exists in package.json scripts |
+| Initial deployment configuration | package.json | build command | ✓ WIRED AT THE TIME | Current workflow uses `npm run cf:build` |
 | app/sitemap.ts | lib/sanity/client.ts | fetch content for sitemap | ✓ WIRED | sitemap.ts dynamically imports '@/lib/sanity/client' and calls client.fetch |
 
 **Score:** 9/9 key links verified
@@ -97,7 +97,7 @@ From ROADMAP.md Phase 1 success criteria:
 | 1. Developer can run Next.js app locally with TypeScript and Tailwind CSS v4 | ✓ SATISFIED | Build succeeds, TypeScript compiles with 0 errors, Tailwind v4 configured with CSS-first pattern |
 | 2. Sanity CMS Studio is accessible with member and blog post schemas configured | ✓ SATISFIED | Studio route exists at /studio, member and blogPost schemas defined with all required fields |
 | 3. Supabase database connects successfully with authentication configured | ✓ SATISFIED | Browser and server clients configured with @supabase/ssr, middleware utility ready for auth |
-| 4. Git repository deploys automatically to Netlify staging environment | ✓ SATISFIED | netlify.toml configured with staging branch context, health check endpoint ready for verification |
+| 4. Hosting is configured for repository deployments | ✓ SATISFIED AT THE TIME | Production deploys now use GitHub Actions and Cloudflare Workers |
 | 5. Images uploaded to CMS are automatically compressed and optimized | ✓ SATISFIED | Sanity CDN configured in next.config.ts, urlFor builder enables AVIF/WebP optimization with quality controls |
 
 **Score:** 5/5 requirements satisfied
@@ -117,7 +117,7 @@ None. All observable truths can be verified programmatically. The following item
 1. **Sanity Studio functionality** - Requires NEXT_PUBLIC_SANITY_PROJECT_ID to be configured
 2. **Supabase database connectivity** - Requires NEXT_PUBLIC_SUPABASE_URL and keys to be configured
 3. **reCAPTCHA verification** - Requires NEXT_PUBLIC_RECAPTCHA_SITE_KEY and secret to be configured
-4. **Netlify deployment** - Requires repository connection and environment variables in Netlify dashboard
+4. **Deployment** - Current settings live in the GitHub production workflow
 
 All core infrastructure is verified to exist and be properly implemented. External service configuration is documented in .env.local.example and SUMMARY.md files.
 
@@ -141,7 +141,7 @@ All core infrastructure is verified to exist and be properly implemented. Extern
    - ✓ Sanity Studio embedded at /studio with member and blog schemas
    - ✓ Supabase browser and server clients configured with Next.js 16 async cookies pattern
    - ✓ Database schema with RLS policies defined in SQL migration
-   - ✓ Netlify deployment configuration with security headers
+   - ✓ Initial deployment configuration (since superseded)
    - ✓ Spam protection utilities (reCAPTCHA, honeypot, rate limiting)
 
 3. **Privacy-first architecture in place:**
