@@ -1,6 +1,6 @@
 import type { CloudinaryAsset } from 'sanity-plugin-cloudinary';
 
-const CLOUD_NAME = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+const CLOUD_NAME = process.env.CLOUDINARY_CLOUD_NAME;
 
 export type { CloudinaryAsset };
 

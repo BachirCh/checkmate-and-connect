@@ -10,7 +10,7 @@ export const revalidate = 86400;
  * never drift from what a human reader sees. Kept to verifiable facts.
  */
 export function GET() {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || site.url;
+  const baseUrl = process.env.SITE_URL || site.url;
 
   const body = `# ${site.name}
 

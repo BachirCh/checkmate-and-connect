@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default async function NewProductPage() {
   const access = await getProductAccess().catch(() => ({ status: 'unavailable' as const }));
   const uploadsConfigured = process.env.CLOUDINARY_API_SECRET && process.env.CLOUDINARY_API_KEY
-    && process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+    && process.env.CLOUDINARY_CLOUD_NAME;
   const submission = access.status === 'signed-in' && uploadsConfigured
     ? newProductSubmission(access.userId) : null;
 

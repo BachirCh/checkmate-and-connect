@@ -31,14 +31,14 @@ function fromManifest(publicId) {
 }
 
 const client = createClient({
-  projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID,
-  dataset: process.env.NEXT_PUBLIC_SANITY_DATASET,
-  apiVersion: process.env.NEXT_PUBLIC_SANITY_API_VERSION || '2024-01-01',
+  projectId: process.env.SANITY_PROJECT_ID,
+  dataset: process.env.SANITY_DATASET,
+  apiVersion: process.env.SANITY_API_VERSION || '2024-01-01',
   token: process.env.SANITY_WRITE_TOKEN,
   useCdn: false,
 });
 
-const CLOUD = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+const CLOUD = process.env.CLOUDINARY_CLOUD_NAME;
 
 /** Build the `cloudinary.asset` payload the Studio plugin expects. */
 function asset(publicId) {

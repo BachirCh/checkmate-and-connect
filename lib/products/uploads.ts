@@ -64,7 +64,7 @@ export async function uploadProductPhoto(userId: string, submissionId: string, f
   if (!file.size || file.size > MAX_PRODUCT_PHOTO_BYTES || !PRODUCT_PHOTO_TYPES.includes(file.type)) {
     return null;
   }
-  const cloud = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+  const cloud = process.env.CLOUDINARY_CLOUD_NAME;
   const apiKey = process.env.CLOUDINARY_API_KEY;
   if (!cloud || !apiKey) throw new Error('Cloudinary upload is not configured.');
 

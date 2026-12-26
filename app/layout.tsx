@@ -18,7 +18,7 @@ const figtree = Figtree({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || site.url),
+  metadataBase: new URL(process.env.SITE_URL || site.url),
   title: {
     template: `%s | ${site.name}`,
     default: `${site.name} | Casablanca's weekly startup community`,

@@ -1,0 +1,120 @@
+name: Deploy production
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check whether Studio needs a deploy
+        id: studio
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Compare against the last successful deploy so a failed or skipped run
+          # cannot cause Studio changes to be lost on the next push.
+          previous_sha=$(gh api \
+            "repos/$GITHUB_REPOSITORY/actions/workflows/deploy-production.yml/runs?branch=main&status=success&per_page=1" \
+            --jq '.workflow_runs[0].head_sha // ""')
+          deploy=true
+          if [[ -n "$previous_sha" ]] && git cat-file -e "$previous_sha^{commit}"; then
+            if git diff --quiet "$previous_sha" "$GITHUB_SHA" -- \
+              sanity.cli.ts sanity.config.ts lib/sanity/schemas/ lib/content/roles.ts \
+              package.json package-lock.json; then
+              deploy=false
+            else
+              status=$?
+              if [[ "$status" -ne 1 ]]; then exit "$status"; fi
+            fi
+          fi
+          echo "deploy=$deploy" >> "$GITHUB_OUTPUT"
+
+      - name: Check Studio credentials
+        if: steps.studio.outputs.deploy == 'true'
+        env:
+          SANITY_AUTH_TOKEN: ${{ secrets.SANITY_AUTH_TOKEN }}
+        run: ': "${SANITY_AUTH_TOKEN:?Set the SANITY_AUTH_TOKEN GitHub secret}"'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build website for Cloudflare
+        env:
+          SANITY_PROJECT_ID: ${{ vars.SANITY_PROJECT_ID }}
+          SANITY_DATASET: ${{ vars.SANITY_DATASET }}
+          SANITY_API_VERSION: ${{ vars.SANITY_API_VERSION || '2024-01-01' }}
+          SANITY_STUDIO_URL: ${{ vars.SANITY_STUDIO_URL }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+          CLOUDINARY_CLOUD_NAME: ${{ vars.CLOUDINARY_CLOUD_NAME }}
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          for key in SANITY_PROJECT_ID SANITY_DATASET \
+            SANITY_STUDIO_URL SUPABASE_URL \
+            SUPABASE_PUBLISHABLE_KEY CLOUDINARY_CLOUD_NAME \
+            SITE_URL; do
+            if [[ -z "${!key}" ]]; then
+              echo "::error::Set the $key GitHub variable"
+              exit 1
+            fi
+          done
+          npm run cf:build
+
+      - name: Deploy website and Worker secrets
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          SANITY_WRITE_TOKEN: ${{ secrets.SANITY_WRITE_TOKEN }}
+          SANITY_WEBHOOK_SECRET: ${{ secrets.SANITY_WEBHOOK_SECRET }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+          CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+        run: |
+          : "${CLOUDFLARE_ACCOUNT_ID:?Set the CLOUDFLARE_ACCOUNT_ID GitHub variable}"
+          : "${CLOUDFLARE_API_TOKEN:?Set the CLOUDFLARE_API_TOKEN GitHub secret}"
+          secrets_file=$(mktemp "$RUNNER_TEMP/worker-secrets.XXXXXX")
+          trap 'rm -f "$secrets_file"' EXIT
+          node - "$secrets_file" <<'NODE'
+          const {writeFileSync} = require('node:fs');
+          const keys = [
+            'SANITY_WRITE_TOKEN', 'SANITY_WEBHOOK_SECRET', 'SUPABASE_SECRET_KEY',
+            'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET',
+          ];
+          const missing = keys.filter((key) => !process.env[key]);
+          if (missing.length) {
+            console.error(`Missing GitHub secrets: ${missing.join(', ')}`);
+            process.exit(1);
+          }
+          writeFileSync(process.argv[2], JSON.stringify(
+            Object.fromEntries(keys.map((key) => [key, process.env[key]])),
+          ));
+          NODE
+          npm exec -- opennextjs-cloudflare deploy --secrets-file "$secrets_file"
+
+      - name: Deploy Sanity Studio and schemas
+        if: steps.studio.outputs.deploy == 'true'
+        env:
+          SANITY_AUTH_TOKEN: ${{ secrets.SANITY_AUTH_TOKEN }}
+          SANITY_STUDIO_PROJECT_ID: ${{ vars.SANITY_PROJECT_ID }}
+          SANITY_STUDIO_DATASET: ${{ vars.SANITY_DATASET }}
+          SANITY_STUDIO_APP_ID: ${{ vars.SANITY_STUDIO_APP_ID }}
+        run: npm run studio:deploy -- --yes --schema-required
