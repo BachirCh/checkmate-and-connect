@@ -46,21 +46,21 @@ function open(scope: string, token: string): unknown {
   }
 }
 
-export function newProductSubmission(userId: string) {
-  return seal(`submission:${userId}`, { id: randomUUID(), expires: Date.now() + 2 * 60 * 60 * 1000 });
+export function newProductSubmission() {
+  return seal('product-form', { id: randomUUID(), expires: Date.now() + 2 * 60 * 60 * 1000 });
 }
 
-export function readProductSubmission(userId: string, token: string) {
-  const parsed = submissionSchema.safeParse(open(`submission:${userId}`, token));
+export function readProductSubmission(token: string) {
+  const parsed = submissionSchema.safeParse(open('product-form', token));
   return parsed.success && parsed.data.expires > Date.now() ? parsed.data.id : null;
 }
 
-export function readProductPhoto(userId: string, submissionId: string, token: string) {
-  const parsed = assetSchema.safeParse(open(`photo:${userId}:${submissionId}`, token));
+export function readProductPhoto(submissionId: string, token: string) {
+  const parsed = assetSchema.safeParse(open(`product-photo:${submissionId}`, token));
   return parsed.success ? parsed.data : null;
 }
 
-export async function uploadProductPhoto(userId: string, submissionId: string, file: File) {
+export async function uploadProductPhoto(submissionId: string, file: File) {
   if (!file.size || file.size > MAX_PRODUCT_PHOTO_BYTES || !PRODUCT_PHOTO_TYPES.includes(file.type)) {
     return null;
   }
@@ -94,5 +94,5 @@ export async function uploadProductPhoto(userId: string, submissionId: string, f
   if (!response.ok) throw new Error(`Cloudinary rejected upload (${response.status}).`);
   const asset: ProductAsset = assetSchema.parse(await response.json());
   if (asset.public_id !== publicId) throw new Error('Unexpected Cloudinary asset ID.');
-  return seal(`photo:${userId}:${submissionId}`, asset);
+  return seal(`product-photo:${submissionId}`, asset);
 }

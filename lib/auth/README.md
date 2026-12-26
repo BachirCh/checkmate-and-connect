@@ -7,6 +7,7 @@ Authorisation is enforced **per page**, server-side, by `verifySession()` in
 
 - `app/admin/page.tsx` → `verifySession()`
 - `app/admin/members/page.tsx` → `verifySession()`
+- `app/admin/products/page.tsx` and its review action → `verifySession()`
 - `app/admin/login/page.tsx` → intentionally unguarded
 
 `verifySession()` validates the JWT against the Supabase auth server with

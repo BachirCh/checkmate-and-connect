@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { logout } from '@/app/actions/auth';
+import { LogoLink } from '@/components/brand/Logo';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -14,6 +15,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const navLinks: { href: string; label: string; external?: boolean }[] = [
     { href: '/admin', label: 'Dashboard' },
     { href: '/admin/members', label: 'Members' },
+    { href: '/admin/products', label: 'Products' },
     { href: '/admin/feedback', label: 'Feedback' },
     // Studio is hosted by Sanity rather than embedded — see sanity.cli.ts
     {
@@ -79,9 +81,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             `}
           >
             <div className="flex flex-col h-full p-4">
-              {/* Logo/Title */}
+              {/* Logo */}
               <div className="mb-8 pt-12 md:pt-4">
-                <p className="font-display text-stat font-bold">C&C Admin</p>
+                <LogoLink />
               </div>
 
               {/* Navigation */}

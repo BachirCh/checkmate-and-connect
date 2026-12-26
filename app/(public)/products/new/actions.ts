@@ -1,18 +1,15 @@
 'use server';
 
-import { redirect } from 'next/navigation';
 import { z } from 'zod';
-import { getProductAccess } from '@/lib/products/access';
 import {
   MAX_PRODUCT_PHOTOS, PRODUCT_ALT_LIMIT, PRODUCT_DESCRIPTION_LIMIT,
   PRODUCT_TITLE_LIMIT, PRODUCT_WEBSITE_LIMIT,
 } from '@/lib/products/limits';
+import { allowProductRequest } from '@/lib/products/rate-limit';
+import { saveProductSubmission, type ProductListing } from '@/lib/products/submissions';
 import { readProductPhoto, readProductSubmission, uploadProductPhoto } from '@/lib/products/uploads';
-import { writeClient } from '@/lib/sanity/write-client';
-import { createClient } from '@/lib/supabase/server';
+import { checkHoneypot } from '@/lib/spam-protection';
 
-const emailSchema = z.string().trim().toLowerCase().max(254).pipe(z.email());
-const codeSchema = z.string().trim().regex(/^\d{8}$/);
 const signedToken = z.string().max(4096);
 const listingSchema = z.object({
   submission: signedToken,
@@ -25,88 +22,56 @@ const listingSchema = z.object({
     receipt: signedToken,
     alt: z.string().trim().max(PRODUCT_ALT_LIMIT).optional(),
   })).min(1).max(MAX_PRODUCT_PHOTOS),
+  _honey: z.string().max(200).optional(),
 });
 
-export async function sendProductCode(email: string) {
-  const parsed = emailSchema.safeParse(email);
-  if (!parsed.success) return { error: 'Enter a valid email address.' };
-  const supabase = await createClient();
-  await supabase.auth.signInWithOtp({ email: parsed.data, options: { shouldCreateUser: true } });
-  // Same response whether or not delivery succeeded.
-  return {};
-}
-
-export async function verifyProductCode(email: string, code: string) {
-  const address = emailSchema.safeParse(email);
-  const token = codeSchema.safeParse(code);
-  if (!address.success || !token.success) return { error: 'Enter the eight-digit code from your email.' };
-  const supabase = await createClient();
-  const { error } = await supabase.auth.verifyOtp({ email: address.data, token: token.data, type: 'email' });
-  if (error) return { error: 'That code is invalid or expired. Try again or request a new code.' };
-  redirect('/products/new');
-}
-
-export async function signOutProductAccount() {
-  const supabase = await createClient();
-  await supabase.auth.signOut({ scope: 'local' });
-  redirect('/products/new');
-}
+const expired = 'This form has expired. Reload the page and try again.';
+const slowDown = 'Too many requests. Please wait a minute and try again.';
 
 export async function uploadListingPhoto(formData: FormData) {
   const submission = signedToken.safeParse(formData.get('submission'));
   const file = formData.get('file');
+  const honey = formData.get('_honey');
+  const error = 'The image could not be uploaded. Try again or choose another image.';
+  if ((honey !== null && typeof honey !== 'string') || checkHoneypot({ _honey: honey })) return { error };
   if (!submission.success || !(file instanceof File)) return { error: 'Choose an image to upload.' };
   try {
-    const access = await getProductAccess();
-    if (access.status !== 'signed-in') return { error: 'Sign in with your email to upload photos.' };
-    const submissionId = readProductSubmission(access.userId, submission.data);
-    if (!submissionId) return { error: 'This form has expired. Reload the page and try again.' };
-    const receipt = await uploadProductPhoto(access.userId, submissionId, file);
+    const submissionId = readProductSubmission(submission.data);
+    if (!submissionId) return { error: expired };
+    if (!(await allowProductRequest('PRODUCT_UPLOAD_LIMITER'))) return { error: slowDown };
+    const receipt = await uploadProductPhoto(submissionId, file);
     return receipt ? { receipt } : { error: 'Use a JPEG, PNG, or WebP image up to 4 MB.' };
   } catch {
-    return { error: 'The image could not be uploaded. Try again or choose another image.' };
+    return { error };
   }
 }
 
 export async function submitListing(input: unknown) {
   const parsed = listingSchema.safeParse(input);
   if (!parsed.success) return { error: 'Check the listing details, link, and photo descriptions.' };
-  const { submission, title, sellerName, description, website, photos } = parsed.data;
+  const { submission, title, sellerName, description, website, photos, _honey } = parsed.data;
+  const error = 'The product could not be submitted. Try again.';
+  if (checkHoneypot({ _honey })) return { error };
   try {
-    const access = await getProductAccess();
-    if (access.status !== 'signed-in') return { error: 'Sign in with your email to submit a product.' };
-    const submissionId = readProductSubmission(access.userId, submission);
-    if (!submissionId) return { error: 'This form has expired. Reload the page and try again.' };
+    const submissionId = readProductSubmission(submission);
+    if (!submissionId) return { error: expired };
 
-    const images = [];
+    const images: ProductListing['images'] = [];
     const seen = new Set<string>();
     for (const { receipt, alt } of photos) {
-      const asset = readProductPhoto(access.userId, submissionId, receipt);
+      const asset = readProductPhoto(submissionId, receipt);
       if (!asset || seen.has(asset.public_id)) return { error: 'Provide 1–4 distinct photos uploaded for this listing.' };
       seen.add(asset.public_id);
       images.push({
         _type: 'productPhoto', _key: String(images.length + 1), alt: alt || title,
-        image: { ...asset, _type: 'cloudinary.asset' },
+        image: { ...asset, _type: 'cloudinary.asset', _version: 1 },
       });
     }
 
-    // A private, non-root marker makes this atomic and retry-safe even if the
-    // listing is later deleted. It contains no member or account information.
-    const markerId = `productSubmissions.${submissionId}`;
-    try {
-      await writeClient.transaction()
-        .create({ _id: markerId, _type: 'productSubmission' })
-        .create({
-          _type: 'product', title, sellerName, description, website, images,
-          status: 'pending',
-        })
-        .commit({ visibility: 'sync' });
-    } catch (error) {
-      if (!(await writeClient.getDocument(markerId))) throw error;
-    }
-
+    if (!(await allowProductRequest('PRODUCT_SUBMIT_LIMITER'))) return { error: slowDown };
+    await saveProductSubmission(submissionId, { title, sellerName, description, website, images });
     return { submitted: true };
   } catch {
-    return { error: 'The product could not be submitted. Try again.' };
+    return { error };
   }
 }

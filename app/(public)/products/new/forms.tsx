@@ -6,66 +6,12 @@ import {
   MAX_PRODUCT_PHOTO_BYTES, MAX_PRODUCT_PHOTOS, PRODUCT_ALT_LIMIT, PRODUCT_DESCRIPTION_LIMIT,
   PRODUCT_PHOTO_TYPES, PRODUCT_TITLE_LIMIT, PRODUCT_WEBSITE_LIMIT,
 } from '@/lib/products/limits';
-import { submitListing, sendProductCode, uploadListingPhoto, verifyProductCode } from './actions';
+import { submitListing, uploadListingPhoto } from './actions';
 
 const inputClass = 'mt-2 block w-full rounded-card border border-line bg-raised px-4 py-3 text-ink focus-visible:outline-2 focus-visible:outline-lime';
 
-export function ProductSignIn() {
-  const [email, setEmail] = useState('');
-  const [sent, setSent] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (busy) return;
-    const code = String(new FormData(event.currentTarget).get('code') ?? '');
-    setBusy(true);
-    setError('');
-    try {
-      const result = sent ? await verifyProductCode(email, code) : await sendProductCode(email);
-      if (result?.error) setError(result.error);
-      else setSent(true);
-    } catch {
-      setError('Sign-in is temporarily unavailable. Please try again.');
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <form method="post" onSubmit={submit} className="space-y-5">
-      <h2 className="font-display text-2xl font-bold">Member sign-in</h2>
-      <p className="text-secondary">
-        Use the email an organizer linked to your member profile. If you haven’t linked an email yet, ask an organizer.
-      </p>
-      {!sent ? (
-        <label className="block">
-          Email address
-          <input className={inputClass} type="email" autoComplete="email" required maxLength={254}
-            value={email} onChange={(event) => setEmail(event.target.value)} disabled={busy} />
-        </label>
-      ) : (
-        <>
-          <p role="status" className="text-secondary">If this email is registered, you’ll receive a sign-in code.</p>
-          <label className="block">
-            Eight-digit code
-            <input className={inputClass} name="code" inputMode="numeric" autoComplete="one-time-code"
-              pattern="[0-9]{8}" maxLength={8} required disabled={busy} />
-          </label>
-        </>
-      )}
-      {error && <p role="alert">{error}</p>}
-      <div className="flex flex-wrap gap-3">
-        <Button type="submit" disabled={busy}>{busy ? 'Please wait…' : sent ? 'Verify code' : 'Send code'}</Button>
-        {sent && (
-          <Button variant="secondary" disabled={busy} onClick={() => { setError(''); setSent(false); }}>
-            Use a different email or resend
-          </Button>
-        )}
-      </div>
-    </form>
-  );
+function RequiredMark() {
+  return <abbr title="required" className="ml-1 text-lime no-underline" aria-hidden="true">*</abbr>;
 }
 
 export function ProductForm({ submission }: { submission: string }) {
@@ -95,6 +41,7 @@ export function ProductForm({ submission }: { submission: string }) {
     const sellerName = String(form.get('sellerName') ?? '');
     const description = String(form.get('description') ?? '');
     const website = String(form.get('website') ?? '');
+    const _honey = String(form.get('_honey') ?? '');
     const alts = files.map((_, i) => String(form.get(`alt-${i}`) ?? '').trim());
     if (!title.trim() || !sellerName.trim() || !description.trim() || !/^https?:\/\//i.test(website.trim())) {
       setError('Enter your name, a title, a description, and an HTTP or HTTPS link.');
@@ -112,6 +59,7 @@ export function ProductForm({ submission }: { submission: string }) {
           const upload = new FormData();
           upload.set('file', file);
           upload.set('submission', submission);
+          upload.set('_honey', _honey);
           try {
             const result = await uploadListingPhoto(upload);
             receipt = result.receipt;
@@ -129,7 +77,7 @@ export function ProductForm({ submission }: { submission: string }) {
       }
 
       setProgress('Submitting…');
-      const result = await submitListing({ submission, title, sellerName, description, website, photos });
+      const result = await submitListing({ submission, title, sellerName, description, website, photos, _honey });
       if (result.submitted) setSubmitted(true);
       else setError(result.error ?? 'The product could not be submitted.');
     } catch {
@@ -151,25 +99,29 @@ export function ProductForm({ submission }: { submission: string }) {
 
   return (
     <form method="post" onSubmit={submit} className="space-y-5">
+      <label hidden>
+        Leave this field blank
+        <input name="_honey" autoComplete="off" tabIndex={-1} />
+      </label>
       <fieldset disabled={busy} className="space-y-5">
         <label className="block">
-          Your name or brand
+          Your name or brand<RequiredMark />
           <input className={inputClass} name="sellerName" required maxLength={PRODUCT_TITLE_LIMIT} />
         </label>
         <label className="block">
-          Product title
+          Product title<RequiredMark />
           <input className={inputClass} name="title" required maxLength={PRODUCT_TITLE_LIMIT} />
         </label>
         <label className="block">
-          Description
+          Description<RequiredMark />
           <textarea className={inputClass} name="description" rows={5} required maxLength={PRODUCT_DESCRIPTION_LIMIT} />
         </label>
         <label className="block">
-          Website or social link
+          Website or social link<RequiredMark />
           <input className={inputClass} name="website" type="url" placeholder="https://…" required maxLength={PRODUCT_WEBSITE_LIMIT} />
         </label>
         <label className="block">
-          Photos
+          Photos<RequiredMark />
           <span className="mt-1 block text-sm text-secondary">
             Choose 1–4 JPEG, PNG, or WebP images, up to 4 MB each. The first is the cover.
           </span>

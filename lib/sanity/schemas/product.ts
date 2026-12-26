@@ -16,7 +16,7 @@ export default defineType({
       name: 'status',
       title: 'Review status',
       type: 'string',
-      description: 'Member submissions arrive as Pending. Set to Approved to show the product on /products.',
+      description: 'Public submissions are reviewed in Admin → Products. Only approved listings appear on /products.',
       options: {
         list: [
           { title: 'Pending review', value: 'pending' },

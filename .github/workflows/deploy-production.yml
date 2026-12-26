@@ -85,7 +85,6 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           SANITY_WRITE_TOKEN: ${{ secrets.SANITY_WRITE_TOKEN }}
           SANITY_WEBHOOK_SECRET: ${{ secrets.SANITY_WEBHOOK_SECRET }}
-          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
           CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
           CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
         run: |
@@ -96,7 +95,7 @@ jobs:
           node - "$secrets_file" <<'NODE'
           const {writeFileSync} = require('node:fs');
           const keys = [
-            'SANITY_WRITE_TOKEN', 'SANITY_WEBHOOK_SECRET', 'SUPABASE_SECRET_KEY',
+            'SANITY_WRITE_TOKEN', 'SANITY_WEBHOOK_SECRET',
             'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET',
           ];
           const missing = keys.filter((key) => !process.env[key]);

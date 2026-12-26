@@ -1,21 +1,16 @@
-# Test member product publishing
+# Product submissions and review
 
-1. Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in `.env.local` to the test project. The seller flow itself does not need a Supabase secret key. Deployments using the old env variable also need to switch to the new name.
-2. Run [the member-link migration](../supabase/migrations/003_product_member_accounts.sql) in the test project's SQL Editor. For a fresh test project, this feature doesn't need the legacy admin hook or tables. If a project uses a custom Auth hook that changes the JWT `role`, that role must exist in Postgres and be usable by PostgREST; the migration grants the RPC to existing `user` and `admin` roles.
-3. In Supabase Auth, enable the email provider and put `{{ .Token }}` in the **Magic Link** template instead of `{{ .ConfirmationURL }}`. Set the email OTP length to eight digits and configure custom SMTP when testing real delivery beyond project team addresses.
-4. In Auth → Users, create or reuse a test user. In Sanity, find a **published, approved** member. Link them in **Admin → Members → Member Links** (see setup below), or run this in the SQL Editor with the two real IDs:
+Anyone can use `/products/new` without an account or email. A submission has a seller name, title, description, HTTP(S) link, and 1–4 JPEG, PNG, or WebP photos (up to 4 MB each). The first photo is the cover.
 
-   ```sql
-   insert into product_accounts.member_links (user_id, sanity_member_id)
-   values ('<Supabase Auth user UUID>', '<published Sanity member _id>');
-   ```
+New submissions are stored in Sanity as private `productSubmission` documents. In **Admin → Products**, an admin can review the listing and its photos, then approve or reject it. Approval creates one public `product` document. Rejected listings stay out of the catalogue. The Approved and Rejected tabs show earlier decisions, and existing pending products can still be reviewed. Use Sanity Studio to edit or unpublish an approved listing.
 
-5. Configure the Sanity dataset and server-only `SANITY_WRITE_TOKEN`, and set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`. Use test Sanity and Cloudinary environments if you don't want test listings and photos written to the live services.
-6. Visit `/products/new`, enter the code, and publish a listing. Check that one and four photos both work, that a failed photo or unapproved profile doesn't publish, and that retrying a successful submission doesn't create a second listing. Unpublish the test listing in Studio and check that it disappears from `/products`.
+## Setup and checks
 
-## Admin Member Links setup
+- Use a test Sanity dataset with a server-only `SANITY_WRITE_TOKEN` and a test Cloudinary account with `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`.
+- Set up [admin authentication](../lib/auth/README.md) with migration `002_admin_roles.sql`. Product submissions no longer use Supabase seller accounts or member-link migrations. Existing migration history and stored links are left intact.
+- Cloudflare uses the two rate-limit bindings in the Wrangler configs. Plain `next dev` uses local, process-wide limits instead.
 
-- Set up [admin authentication](../lib/auth/README.md) with migration `002_admin_roles.sql`, the custom access token hook, and an admin account.
-- After migration `003_product_member_accounts.sql`, apply [migration 004](../supabase/migrations/004_admin_member_links.sql).
-- Set `SUPABASE_SECRET_KEY` to the same Supabase project's secret API key in the server environment (locally in `.env.local`; for Cloudflare, as a Worker secret). Keep this key server-only and out of the Next.js `env` allowlist.
-- Open `/admin/members/links`. Search for the account by email, select it and an approved Sanity member, then link them. Either side can have only one link. Unlinking removes publishing access but does not delete existing listings.
+1. In a signed-out window, submit a product at `/products/new` with one photo. Check that the confirmation appears and that the product is absent from `/products`.
+2. In Admin → Products, check the text, link, and photos. Approve the submission and verify that it moves to Approved and appears in `/products` exactly once.
+3. Submit a second product with four photos and reject it. Verify that it moves to Rejected and stays out of `/products`.
+4. Check invalid links, unsupported files, expired forms, and retrying an already submitted form. They must not create additional listings. Verify that `/admin/products` requires admin sign-in and that `/admin/members/links` is gone.

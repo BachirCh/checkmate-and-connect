@@ -116,15 +116,7 @@ export default async function AdminDashboard() {
 
       {/* Site content — managed in Sanity Studio */}
       <section>
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-2xl font-bold">Site content</h2>
-          <Link
-            href="/studio"
-            className="text-ui font-medium text-lime underline-offset-4 hover:underline"
-          >
-            Open Studio →
-          </Link>
-        </div>
+        <h2 className="mb-4 text-2xl font-bold">Site content</h2>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
           {contentCards.map((card) => (
             <div

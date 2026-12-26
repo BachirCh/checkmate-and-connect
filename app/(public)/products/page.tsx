@@ -27,7 +27,7 @@ type Product = {
 
 export const metadata: Metadata = {
   title: 'Products',
-  description: 'Explore products from Checkmate & Connect members.',
+  description: 'Explore products shared with the Checkmate & Connect community.',
   alternates: { canonical: '/products' },
 };
 
@@ -37,9 +37,9 @@ export default async function ProductsPage() {
   return (
     <main>
       <PageHeader
-        eyebrow="Community products"
-        title={<>What members <DepthText text="sell" className="italic" /></>}
-        lead="Discover products from the people you meet on Wednesdays."
+        eyebrow="Community listings"
+        title={<>Community <DepthText text="products" className="italic" /></>}
+        lead="Discover products shared with the Checkmate & Connect community."
       />
       <Container>
         <div className="mb-8">
@@ -78,7 +78,7 @@ export default async function ProductsPage() {
                   </figure>
                 ) : null}
                 <div className="p-6 md:p-12">
-                  <p className="text-eyebrow font-semibold uppercase text-secondary">Member listing</p>
+                  <p className="text-eyebrow font-semibold uppercase text-secondary">Community listing</p>
                   <h2 className="mt-3 font-display text-4xl font-bold tracking-tight">{title}</h2>
                   <p className="mt-2 text-ui text-secondary">Sold by {sellerName}</p>
                   <p className="mt-4 text-body text-secondary">{description}</p>

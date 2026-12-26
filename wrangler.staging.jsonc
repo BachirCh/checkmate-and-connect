@@ -16,5 +16,9 @@
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash"
   },
+  "ratelimits": [
+    { "name": "PRODUCT_UPLOAD_LIMITER", "namespace_id": "1001", "simple": { "limit": 16, "period": 60 } },
+    { "name": "PRODUCT_SUBMIT_LIMITER", "namespace_id": "1002", "simple": { "limit": 6, "period": 60 } }
+  ],
   "observability": { "enabled": true }
 }
