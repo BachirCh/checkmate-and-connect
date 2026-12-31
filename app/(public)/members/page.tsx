@@ -7,6 +7,7 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { client } from '@/lib/sanity/client';
 import { site } from '@/lib/site';
+import { pageMetadata } from '@/lib/seo/metadata';
 
 export const revalidate = 86400;
 
@@ -14,17 +15,7 @@ const title = 'Members';
 const description =
   'Founders, investors, engineers and designers who show up on Wednesdays in Casablanca. Browse the Checkmate & Connect member directory.';
 
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: '/members' },
-  openGraph: {
-    title: `${title} | ${site.name}`,
-    description,
-    url: `${site.url}/members`,
-    type: 'website',
-  },
-};
+export const metadata: Metadata = pageMetadata({ title, description, path: '/members' });
 
 export default async function MembersPage() {
   // The status filter is a privacy control, not a display preference: members

@@ -4,7 +4,7 @@ import { Container } from '@/components/ui/Container';
 import { Icon } from '@/components/ui/Icon';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { RULE_KINDS, TERMS_VERSION, chapters, priorities } from '@/lib/content/terms';
-import { site } from '@/lib/site';
+import { pageMetadata } from '@/lib/seo/metadata';
 
 export const revalidate = 86400;
 
@@ -12,17 +12,7 @@ const title = 'Terms & Conditions';
 const description =
   'The community guidelines for Checkmate & Connect: how we treat each other, how private contact works, when to ask before acting in our name, and how events are photographed.';
 
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: '/terms' },
-  openGraph: {
-    title: `${title} | ${site.name}`,
-    description,
-    url: `${site.url}/terms`,
-    type: 'website',
-  },
-};
+export const metadata: Metadata = pageMetadata({ title, description, path: '/terms' });
 
 const chapterTitle = (id: string) => chapters.find((chapter) => chapter.id === id)?.title ?? id;
 

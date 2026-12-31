@@ -7,6 +7,7 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { cloudinaryUrl, type CloudinaryAsset } from '@/lib/cloudinary/url';
 import { client } from '@/lib/sanity/client';
 import { productsQuery } from '@/lib/sanity/queries';
+import { pageMetadata } from '@/lib/seo/metadata';
 
 // The Cloudflare deployment doesn't have a shared ISR cache. Read on request
 // so publishes and Studio removals are visible without waiting for a deploy.
@@ -25,11 +26,11 @@ type Product = {
   } | null;
 };
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Products',
   description: 'Explore products shared with the Checkmate & Connect community.',
-  alternates: { canonical: '/products' },
-};
+  path: '/products',
+});
 
 export default async function ProductsPage() {
   const products = await client.fetch<Product[]>(productsQuery, {}, { perspective: 'published' });

@@ -6,11 +6,14 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { newProductSubmission } from '@/lib/products/uploads';
 import { ProductForm } from './forms';
 import { PRODUCT_REVIEW_STEPS } from './review-steps';
+import { pageMetadata } from '@/lib/seo/metadata';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Add a product',
+  description: 'Share what you are building with the Checkmate & Connect community in Casablanca.',
+  path: '/products/new',
   robots: { index: false },
-};
+});
 
 export default async function NewProductPage() {
   // Issue a fresh, expiring token for each form rather than caching it with the page.

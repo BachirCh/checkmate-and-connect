@@ -3,6 +3,7 @@ import TalkProposalForm from '@/components/forms/TalkProposalForm';
 import { Container } from '@/components/ui/Container';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { site, upcomingMeetupDates } from '@/lib/site';
+import { pageMetadata } from '@/lib/seo/metadata';
 
 // The dropdown holds the next four Wednesdays, so the page cannot be cached
 // past the day one of them stops being upcoming.
@@ -12,17 +13,7 @@ const title = 'Suggest a talk';
 const description =
   'Tell us what you would talk about on a Wednesday at Checkmate & Connect in Casablanca, and pick a date.';
 
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: '/speak' },
-  openGraph: {
-    title: `${title} | ${site.name}`,
-    description,
-    url: `${site.url}/speak`,
-    type: 'website',
-  },
-};
+export const metadata: Metadata = pageMetadata({ title, description, path: '/speak' });
 
 const STEPS = [
   'We read every suggestion.',

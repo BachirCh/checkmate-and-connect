@@ -4,6 +4,7 @@ import { Container } from '@/components/ui/Container';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { organizationJsonLd } from '@/lib/seo/jsonLd';
 import { site } from '@/lib/site';
+import { pageMetadata } from '@/lib/seo/metadata';
 
 export const revalidate = 86400;
 
@@ -11,17 +12,7 @@ const title = 'About';
 const description =
   "Checkmate & Connect is a free weekly gathering of founders, investors and builders in Casablanca. Here's what it is, who it's for and how it runs.";
 
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: '/about' },
-  openGraph: {
-    title: `${title} | ${site.name}`,
-    description,
-    url: `${site.url}/about`,
-    type: 'website',
-  },
-};
+export const metadata: Metadata = pageMetadata({ title, description, path: '/about' });
 
 /**
  * Every claim on this page is traceable to something public: the LinkedIn

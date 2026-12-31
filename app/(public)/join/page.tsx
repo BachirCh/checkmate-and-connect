@@ -2,23 +2,13 @@ import type { Metadata } from 'next';
 import MemberSubmissionForm from '@/components/forms/MemberSubmissionForm';
 import { Container } from '@/components/ui/Container';
 import { PageHeader } from '@/components/ui/PageHeader';
-import { site } from '@/lib/site';
+import { pageMetadata } from '@/lib/seo/metadata';
 
 const title = 'Join the directory';
 const description =
   'Add yourself to the Checkmate & Connect member directory so other founders, investors and builders in Casablanca can find you.';
 
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: '/join' },
-  openGraph: {
-    title: `${title} | ${site.name}`,
-    description,
-    url: `${site.url}/join`,
-    type: 'website',
-  },
-};
+export const metadata: Metadata = pageMetadata({ title, description, path: '/join' });
 
 const STEPS = [
   'An organiser reviews your submission.',

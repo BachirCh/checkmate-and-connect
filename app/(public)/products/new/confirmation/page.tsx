@@ -1,11 +1,14 @@
 import type { Metadata } from 'next';
 import { SubmissionConfirmation } from '@/components/ui/SubmissionConfirmation';
 import { PRODUCT_REVIEW_STEPS } from '../review-steps';
+import { pageMetadata } from '@/lib/seo/metadata';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Product submitted',
+  description: 'Thanks for submitting your product to Checkmate & Connect.',
+  path: '/products/new/confirmation',
   robots: { index: false, follow: false },
-};
+});
 
 export default function ProductConfirmationPage() {
   return (

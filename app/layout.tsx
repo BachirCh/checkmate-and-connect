@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Outfit, Figtree } from 'next/font/google';
+import { pageMetadata } from '@/lib/seo/metadata';
 import { site } from '@/lib/site';
 import './globals.css';
 
@@ -18,12 +19,9 @@ const figtree = Figtree({
 });
 
 export const metadata: Metadata = {
+  // Home page text, also the fallback for routes that set none (such as 404s).
+  ...pageMetadata({ description: site.description, path: '/' }),
   metadataBase: new URL(process.env.SITE_URL || site.url),
-  title: {
-    template: `%s | ${site.name}`,
-    default: `${site.name} | Casablanca's weekly startup community`,
-  },
-  description: site.description,
   keywords: [
     'Casablanca startup community',
     'Morocco startups',
@@ -33,24 +31,6 @@ export const metadata: Metadata = {
     'Commons Zerktouni',
     'Checkmate & Connect',
   ],
-  alternates: {
-    canonical: '/',
-  },
-  openGraph: {
-    title: `${site.name} | Casablanca's weekly startup community`,
-    description: site.description,
-    type: 'website',
-    locale: site.locale,
-    siteName: site.name,
-    url: site.url,
-    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: site.name }],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: `${site.name} | Casablanca's weekly startup community`,
-    description: site.description,
-    images: ['/og-image.png'],
-  },
   robots: {
     index: true,
     follow: true,

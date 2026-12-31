@@ -1,11 +1,14 @@
 import type { Metadata } from 'next';
 import { SubmissionConfirmation } from '@/components/ui/SubmissionConfirmation';
 import { site } from '@/lib/site';
+import { pageMetadata } from '@/lib/seo/metadata';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Application submitted',
+  description: 'Thanks for applying to join the Checkmate & Connect member directory.',
+  path: '/join/confirmation',
   robots: { index: false, follow: false },
-};
+});
 
 const STEPS = [
   'An organiser reviews your submission.',

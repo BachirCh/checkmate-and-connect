@@ -3,6 +3,7 @@ import PresenceForm from '@/components/forms/PresenceForm';
 import { Container } from '@/components/ui/Container';
 import { formatEventDate, todaysSessionISO } from '@/lib/event-date';
 import { upcomingMeetupDates } from '@/lib/site';
+import { pageMetadata } from '@/lib/seo/metadata';
 
 /**
  * /presence — check-in at the door, behind a printed QR code.
@@ -15,10 +16,12 @@ import { upcomingMeetupDates } from '@/lib/site';
  */
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Confirm your presence',
+  description: 'Coming to Checkmate & Connect this Wednesday in Casablanca? Confirm your presence.',
+  path: '/presence',
   robots: { index: false, follow: false },
-};
+});
 
 export default function PresencePage() {
   const today = todaysSessionISO();

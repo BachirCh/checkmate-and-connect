@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import EventFeedbackForm from '@/components/forms/EventFeedbackForm';
 import { Container } from '@/components/ui/Container';
 import { formatEventDate, parseEventSlug } from '@/lib/event-date';
+import { pageMetadata } from '@/lib/seo/metadata';
 
 type Props = { params: Promise<{ date: string }> };
 
@@ -10,12 +11,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { date } = await params;
   const isoDate = parseEventSlug(date);
 
-  return {
+  return pageMetadata({
     title: isoDate ? `Feedback · ${formatEventDate(isoDate)}` : 'Feedback',
+    description: 'Tell us how the Checkmate & Connect session went. Two questions, one minute.',
+    path: `/feedback/${date}`,
     // One link, one evening, handed out in the room. Nothing for search to do
     // here, and an indexed form for a past session is worse than none.
     robots: { index: false, follow: false },
-  };
+  });
 }
 
 export default async function FeedbackPage({ params }: Props) {

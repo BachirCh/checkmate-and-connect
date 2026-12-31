@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { currentSessionSlug } from '@/lib/event-date';
+import { pageMetadata } from '@/lib/seo/metadata';
 
 /**
  * /feedback with no date hands off to the session currently being collected —
@@ -13,11 +14,14 @@ import { currentSessionSlug } from '@/lib/event-date';
  */
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  title: 'Feedback',
+  description: 'Tell us how the Checkmate & Connect session went. Two questions, one minute.',
+  path: '/feedback',
   // Same reasoning as the dated form: one link, one evening, nothing for
   // search to do here.
   robots: { index: false, follow: false },
-};
+});
 
 export default function FeedbackIndexPage() {
   redirect(`/feedback/${currentSessionSlug()}`);

@@ -2,12 +2,15 @@ import type { Metadata } from 'next';
 import { MarkShape } from '@/components/brand/MarkShape';
 import { ButtonLink } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
+import { pageMetadata } from '@/lib/seo/metadata';
 
-export const metadata: Metadata = {
-  // Reachable only by submitting the form, and worthless in search either way.
+export const metadata: Metadata = pageMetadata({
   title: 'Talk suggestion sent',
+  description: 'Thanks for suggesting a talk at Checkmate & Connect.',
+  path: '/speak/confirmation',
+  // Reachable only by submitting the form, and worthless in search either way.
   robots: { index: false, follow: false },
-};
+});
 
 const STEPS = [
   'We read your suggestion.',
