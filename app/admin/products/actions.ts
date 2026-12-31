@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { verifySession } from '@/lib/auth/dal';
-import { reviewPendingProduct, type ReviewDecision } from '@/lib/products/submissions';
+import { deleteReviewedProduct, reviewPendingProduct, type ReviewDecision } from '@/lib/products/submissions';
 
 export async function reviewProduct(id: string, decision: ReviewDecision) {
   await verifySession();
@@ -16,5 +16,22 @@ export async function reviewProduct(id: string, decision: ReviewDecision) {
   } catch (error) {
     console.error('Product review failed:', error);
     return { error: 'Could not save your decision. Refresh the page and try again.' };
+  }
+}
+
+export async function deleteProduct(id: string, status: ReviewDecision) {
+  await verifySession();
+  if (status !== 'approved' && status !== 'rejected') return { error: 'Invalid product status.' };
+
+  try {
+    if (!(await deleteReviewedProduct(id, status))) {
+      return { error: 'This listing was already removed or changed status. Refresh the page and try again.' };
+    }
+    revalidatePath('/admin/products');
+    if (status === 'approved') revalidatePath('/products');
+    return {};
+  } catch (error) {
+    console.error('Product deletion failed:', error);
+    return { error: 'Could not delete the product. Refresh the page and try again.' };
   }
 }

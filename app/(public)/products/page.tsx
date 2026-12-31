@@ -78,8 +78,7 @@ export default async function ProductsPage() {
                   </figure>
                 ) : null}
                 <div className="p-6 md:p-12">
-                  <p className="text-eyebrow font-semibold uppercase text-secondary">Community listing</p>
-                  <h2 className="mt-3 font-display text-4xl font-bold tracking-tight">{title}</h2>
+                  <h2 className="font-display text-4xl font-bold tracking-tight">{title}</h2>
                   <p className="mt-2 text-ui text-secondary">Sold by {sellerName}</p>
                   <p className="mt-4 text-body text-secondary">{description}</p>
                   <ButtonLink href={website} className="mt-6">Visit {title}</ButtonLink>

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { verifySession } from '@/lib/auth/dal';
 import { cloudinaryUrl } from '@/lib/cloudinary/url';
 import { getProductsForReview } from '@/lib/products/submissions';
+import { DeleteProductButton } from './DeleteProductButton';
 import { ReviewActions } from './ReviewActions';
 
 const statuses = ['pending', 'approved', 'rejected'] as const;
@@ -80,7 +81,11 @@ export default async function ProductManagementPage({ searchParams }: {
                 })}
               </div>
             ) : null}
-            {status === 'pending' && <ReviewActions id={_id} />}
+            {status === 'pending' ? (
+              <ReviewActions id={_id} />
+            ) : (
+              <DeleteProductButton id={_id} title={listing.title} status={status} />
+            )}
           </article>
         );
       })}

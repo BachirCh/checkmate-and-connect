@@ -61,10 +61,16 @@ export function countPendingProducts() {
   return writeClient.fetch<number>(`count(${reviewSelection})`, { status: 'pending' }, reviewOptions);
 }
 
+function getReviewDocumentType(id: string) {
+  if (typeof id !== 'string') return null;
+  if (/^productSubmissions\.[\w-]{36}$/.test(id)) return 'productSubmission';
+  return /^[\w-]{1,128}$/.test(id) ? 'product' : null;
+}
+
 export async function reviewPendingProduct(id: string, decision: ReviewDecision) {
-  if (typeof id !== 'string') return false;
-  const isSubmission = /^productSubmissions\.[\w-]{36}$/.test(id);
-  if (!isSubmission && !/^[\w-]{1,128}$/.test(id)) return false;
+  const type = getReviewDocumentType(id);
+  if (!type) return false;
+  const isSubmission = type === 'productSubmission';
 
   const doc = await writeClient.getDocument<{
     _type: string;
@@ -72,7 +78,7 @@ export async function reviewPendingProduct(id: string, decision: ReviewDecision)
     status?: ReviewStatus;
     listing?: ProductListing;
   }>(id);
-  if (!doc || doc.status !== 'pending' || doc._type !== (isSubmission ? 'productSubmission' : 'product')) {
+  if (!doc || doc.status !== 'pending' || doc._type !== type) {
     return false;
   }
   if (isSubmission && !doc.listing) return false;
@@ -89,6 +95,30 @@ export async function reviewPendingProduct(id: string, decision: ReviewDecision)
   }
 
   // The revision check prevents concurrent approvals from creating two listings.
+  await transaction.commit({ visibility: 'sync' });
+  return true;
+}
+
+export async function deleteReviewedProduct(id: string, status: ReviewDecision) {
+  const type = getReviewDocumentType(id);
+  if (!type || (type === 'productSubmission' && status !== 'rejected')) return false;
+
+  const doc = await writeClient.getDocument<{ status?: ReviewStatus }>(id);
+  if (!doc || doc._type !== type) return false;
+  const currentStatus = type === 'product' ? doc.status ?? 'approved' : doc.status;
+  if (currentStatus !== status) return false;
+
+  // Check the revision in the same transaction so a concurrent edit or status change cannot be deleted.
+  const transaction = writeClient.transaction().patch(id, (patch) => {
+    const update = patch.ifRevisionId(doc._rev);
+    if (type === 'productSubmission') {
+      // Remove the rejected listing but keep an idempotency marker for retries of the original form.
+      return update.set({ status: 'deleted' }).unset(['listing']);
+    }
+    return update.set({ status });
+  });
+  if (type === 'product') transaction.delete(id);
+
   await transaction.commit({ visibility: 'sync' });
   return true;
 }
