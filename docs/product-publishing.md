@@ -2,7 +2,7 @@
 
 Anyone can use `/products/new` without an account or email. A submission has a seller name, title, description, HTTP(S) link, and 1–4 JPEG, PNG, or WebP photos (up to 4 MB each). The first photo is the cover.
 
-New submissions are stored in Sanity as private `productSubmission` documents. In **Admin → Products**, an admin can review the listing and its photos, then approve or reject it. Approval creates one public `product` document. Rejected listings stay out of the catalogue. The Approved and Rejected tabs let admins delete reviewed listings. Deleting an approved listing also removes it from the public catalogue. Pending products can still be reviewed. Use Sanity Studio to edit an approved listing or unpublish it without deleting it.
+New submissions are stored in Sanity as private `productSubmission` documents, visible read-only in Studio under **Product submission**. In **Admin → Products**, an admin can review the listing and its photos, then approve or reject it. Approval creates one public `product` document. Rejected listings stay out of the catalogue. The Approved and Rejected tabs let admins delete reviewed listings. Deleting an approved listing also removes it from the public catalogue. Pending products can still be reviewed. Use Sanity Studio to edit an approved listing or unpublish it without deleting it.
 
 ## Setup and checks
 
