@@ -12,9 +12,4 @@ export default defineConfig({
   // copying them into Sanity's asset store — see lib/sanity/schemas/cloudinaryImage.ts
   plugins: [structureTool(), visionTool(), cloudinarySchemaPlugin()],
   schema: { types: schemas },
-  document: {
-    // Submissions come from /products/new and are reviewed in Admin → Products.
-    actions: (actions, { schemaType }) => (schemaType === 'productSubmission' ? [] : actions),
-    newDocumentOptions: (options) => options.filter(({ templateId }) => templateId !== 'productSubmission'),
-  },
 });
